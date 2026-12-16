@@ -2,13 +2,6 @@
 
 A study and revision companion for Grade 10 Science and Technology, following the CDC Nepal Grade 10 Science and Technology curriculum. It supports classroom teaching and practical work; it does not replace them. It is one web page (`index.html`) with folders of photos and 3D model files. No accounts, no server code, no tracking. Progress is saved in the browser on the student's own device.
 
-## Opening it
-
-- **On the web:** upload the contents of this folder to a GitHub repository and turn on GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root). The site address will be `https://<username>.github.io/<repository>/`.
-- **Without internet:** unzip `Science4U-site.zip` and double-click `index.html`. Everything works offline, including the 3D models.
-
-To update a live site after changes, usually only `index.html` needs replacing. Upload `photos/` or `models/` again only if images or models were added.
-
 ## What is inside
 
 - **19 units, 89 lessons**, matching the units of the curriculum, for going over what was taught in class. Each lesson has a Quick look box, a Think first question, text, real photos or diagrams, and at least one interactive.
