@@ -1,0 +1,108 @@
+mendel_peas|osbooks-biology-bundle|Figure_12_00_01new.jpg|Garden peas|Pea pods and peas of the garden pea, the plant Mendel used
+mono_cross|osbooks-biology-bundle|Figure_12_02_02.png|Monohybrid cross of pea seed colour|P, F1 and F2 generations of a cross between yellow and green pea plants with the 3:1 ratio
+karyotype|osbooks-biology-bundle|Figure_13_03_01.jpg|Human karyotype|Photograph of 23 pairs of human chromosomes arranged by size
+mitosis_meiosis|osbooks-biology-bundle|Figure_11_01_06.jpg|Mitosis compared with meiosis|Diagram comparing mitosis, which gives two diploid cells, with meiosis, which gives four haploid cells
+nucleotides|osbooks-anatomy-physiology|228_Nucleotides-01.jpg|Nucleotides of DNA and RNA|Diagram of nucleotide parts: phosphate, sugar and the bases adenine, guanine, cytosine, thymine and uracil
+dna_helix|osbooks-chemistry-bundle|CNX_Chem_20_04_DNA.jpg|DNA double helix|DNA double helix with paired bases between two strands
+gel|osbooks-biology-bundle|Figure_14_02_05-e1b4.jpg|DNA gel electrophoresis|Photograph of DNA bands separated by size in a gel
+ivf|osbooks-anatomy-physiology|2902_IVF-02.jpg|In vitro fertilization|Schematic of egg collection, fertilization in a dish and transfer of the embryo
+heart_int|osbooks-anatomy-physiology|2008_Internal_Anatomy_of_the_HeartN.jpg|Internal structure of the heart|Labelled front section of the human heart showing four chambers, valves and major vessels
+dual_circ|osbooks-anatomy-physiology|2003_Dual_System_of_Human_Circulation.jpg|Pulmonary and systemic circulation|Diagram of blood flowing from the heart to the lungs and back, then to the body and back
+blood_comp|osbooks-anatomy-physiology|1901_Composition_of_Blood.jpg|Composition of blood|Centrifuged blood showing plasma, buffy coat and red cells, with cell types
+blood_cells|osbooks-anatomy-physiology|1900_Blood_cells.jpg|Blood cells (electron micrograph)|Scanning electron micrograph of a red blood cell, a platelet and a white blood cell
+abo|osbooks-anatomy-physiology|1913_ABO_Blood_Groups.jpg|ABO blood groups|Chart of blood groups A, B, AB and O with their antigens and antibodies
+pulse_sites|osbooks-anatomy-physiology|2110_Pulse_Sites.jpg|Pulse points|Body outline showing arteries where the pulse can be felt
+bp_graph|osbooks-anatomy-physiology|2109_Systemic_Blood_Pressure.jpg|Blood pressure along the vessels|Graph of systolic and diastolic pressure falling from arteries to veins
+angiogram|osbooks-anatomy-physiology|2016_Occluded_Coronay_Arteries.jpg|Coronary angiogram|X-ray angiogram with dye showing two blocked coronary arteries
+athero|osbooks-anatomy-physiology|2113ab_Atherosclerosis.jpg|Atherosclerosis|Artery narrowed by a fatty plaque, with a micrograph of a blocked artery
+coronary|osbooks-anatomy-physiology|2014ab_Coronary_Blood_Vessels.jpg|Coronary blood vessels|Front and back views of the heart with coronary arteries and veins
+eye|osbooks-anatomy-physiology|1413_Structure_of_the_Eye.jpg|Structure of the eye|Labelled section of the human eye with cornea, iris, lens, retina and optic nerve
+rods_cones|osbooks-anatomy-physiology|1414_Rods_and_Cones.jpg|Rods and cones|Diagram and micrograph of rod and cone cells of the retina
+eye_image|osbooks-college-physics-bundle|Figure_27_01_02.jpg|Image formation in the eye|Rays from an object converge through cornea and lens to form an inverted image on the retina
+myopia|osbooks-college-physics-bundle|Figure_27_02_01.jpg|Myopia and hypermetropia|Rays focusing in front of the retina in a short-sighted eye and behind it in a long-sighted eye
+myopia_fix|osbooks-college-physics-bundle|Figure_27_02_02.jpg|Correcting myopia|A diverging lens in front of the eye moves the image onto the retina
+hyper_fix|osbooks-college-physics-bundle|Figure_27_02_03.jpg|Correcting hypermetropia|A converging lens in front of the eye moves the image onto the retina
+moss|osbooks-biology-bundle|Figure_14_01_05.jpg|Early land plants|Moss growing close to the ground and later taller plants
+fern_cycle|osbooks-biology-bundle|Figure_14_01_02-da48.jpg|Fern life cycle|Life cycle of a fern with spores on the underside of leaves
+conifers|osbooks-biology-bundle|Figure_14_03_02abcd.jpg|Conifers|Photographs of spruce, larch, pine and juniper
+cycad|osbooks-biology-bundle|Figure_14_03_03.jpg|Cycad cones|A cycad plant with large cones
+mono_dicot|osbooks-biology-bundle|Figure_26_03_05.jpg|Monocot and dicot crops|Photographs of rice, wheat, banana, alfalfa, soybean and tomato plants
+crops|osbooks-biology-bundle|Figure_14_04_07abcd.jpg|Flowering crop plants|Rice, beans, wheat and other crops grown from flowering plants
+dicot_stem|osbooks-biology-bundle|Figure_30_02_06.jpg|Vascular bundles in stems|Cross-sections of a dicot stem with a ring of bundles and a monocot stem with scattered bundles
+cyano|osbooks-biology-bundle|Figure_01_01_01-3978.jpg|Cyanobacteria|Cyanobacteria under a light microscope
+mushroom|osbooks-biology-bundle|Figure_24_00_01abcf.jpg|Fungi|Mushrooms and other fruiting bodies of fungi
+sponge|osbooks-biology-bundle|Figure_15_02_01-207d.jpg|Sponge (Porifera)|A sponge attached to a reef
+cnidaria|osbooks-biology-bundle|Figure_28_02_02.jpg|Cnidarian body forms|Medusa and polyp body forms of cnidarians
+planaria|osbooks-biology-bundle|Figure_15_03_01-6a5d.jpg|Planarian (Platyhelminthes)|Diagram of a planarian flatworm with its gut and nerve cords
+nematode|osbooks-biology-bundle|Figure_15_03_03ab.jpg|Roundworm (Nematoda)|Micrograph of a nematode and a diagram of its body
+earthworm|osbooks-biology-bundle|Figure_28_03_17.jpg|Earthworm segments (Annelida)|Cross-section diagram of an earthworm showing its segments
+insect|osbooks-biology-bundle|Figure_28_04_06.png|Insect anatomy (Arthropoda)|Diagram of an insect with head, thorax, abdomen and three pairs of legs
+mollusc|osbooks-biology-bundle|Figure_15_04_03ab.jpg|Snail and slug (Mollusca)|A snail with a coiled shell and a slug without a shell
+seastar|osbooks-biology-bundle|Figure_15_05_02abcde.jpg|Echinoderms|Sea star, brittle star, sea urchin, sea cucumber and feather star
+shark|osbooks-biology-bundle|Figure_29_02_04.jpg|Sharks (cartilaginous fish)|A school of hammerhead sharks
+frog|osbooks-biology-bundle|Figure_15_06_06.jpg|Frog metamorphosis (amphibian)|A tadpole, a juvenile frog and an adult frog
+platypus|osbooks-biology-bundle|Figure_29_06_03.jpg|Egg-laying mammals|A platypus and an echidna
+homologous|osbooks-biology-bundle|Figure_12_02_01.jpg|Homologous limbs|Forelimb bones of a human, cat, whale and bat with the same pattern
+metamorph|osbooks-biology-bundle|Figure_27_01_02.jpg|Insect metamorphosis|A grasshopper with incomplete metamorphosis and a butterfly with complete metamorphosis
+bee_flower|osbooks-biology-bundle|Figure_26_04_02.jpg|Honey bee pollinating|A honey bee covered with pollen while collecting nectar
+co2_rise|osbooks-biology-bundle|Figure_44_05_02.jpg|Rising atmospheric carbon dioxide|Graph of carbon dioxide concentration rising since industrialisation
+fossil_fuel|osbooks-biology-bundle|Figure_44_05_03.jpg|Burning fossil fuels|Smoke from industry and vehicles releasing greenhouse gases
+glacier|osbooks-biology-bundle|Figure_44_05_04.jpg|Glacier retreat|Photographs of the same glacier shrinking over decades
+tiger|osbooks-biology-bundle|Figure_15_06_01abc.jpg|Critically endangered animals|A tiger and other critically endangered vertebrates
+ghg|osbooks-chemistry-bundle|CNX_Chem_09_03_GlobalWarming-8265.jpg|Greenhouse effect|Diagram of sunlight reaching Earth and heat trapped by greenhouse gases
+acid_rain|osbooks-chemistry-bundle|CNX_Chem_14_02_AcidRain.jpg|Damage from acid rain|Trees damaged by acid rain and a weathered stone statue
+acid_forest|osbooks-biology-bundle|CNX_AP_Bio_Figure_02_03_11.jpg|Forest damaged by acid rain|Dead trees in a forest damaged by acidic rain
+tir|osbooks-college-physics-bundle|Figure 26_04_01.jpg|Critical angle and total internal reflection|Rays leaving a dense medium at angles below, at and above the critical angle
+fibre|osbooks-college-physics-bundle|Figure 26_04_02.jpg|Light in an optical fibre|Light reflecting totally along the inside of a thin fibre
+endoscope|osbooks-college-physics-bundle|Figure 26_04_03.jpg|Fibre bundle and endoscope|Image carried by a fibre bundle, and an endoscope used in surgery
+cladding|osbooks-college-physics-bundle|Figure 26_04_04.jpg|Cladded fibres|Fibre core surrounded by cladding of lower refractive index
+spectrum|osbooks-college-physics-bundle|Figure 25_03_10a.jpg|Visible spectrum|Band of visible colours from violet to red with wavelengths
+rainbow|osbooks-college-physics-bundle|Figure 26_04_08.jpg|Double rainbow|Photograph of a double rainbow
+conv_lens|osbooks-college-physics-bundle|Figure 26_06_01.jpg|Converging lens|Parallel rays meeting at the focal point of a convex lens
+div_lens|osbooks-college-physics-bundle|Figure 26_06_03.jpg|Diverging lens|Parallel rays spreading out from a concave lens as if from a focal point
+magnifier|osbooks-college-physics-bundle|Figure 26_06_10.jpg|Convex lens images|A convex lens far from and close to a face giving inverted and upright images
+reflection|osbooks-college-physics-bundle|Figure 26_02_01.jpg|Law of reflection|Incident and reflected rays at equal angles to the normal
+diffuse|osbooks-college-physics-bundle|Figure 26_02_02.jpg|Diffuse reflection|Parallel rays scattering from a rough surface
+transformer|osbooks-college-physics-bundle|Figure_24_07_03.jpg|Transformer construction|Two coils wound on a laminated iron core
+grid|osbooks-college-physics-bundle|Figure_24_07_02.jpg|Transformers in the power grid|Voltage stepped up for transmission and stepped down for homes
+hv_lines|osbooks-college-physics-bundle|Figure_21_05_05.jpg|High-voltage transmission|High-voltage power lines carrying electricity over long distances
+plug_tx|osbooks-college-physics-bundle|Figure_24_07_01.jpg|Plug-in transformers|Small plug-in transformers for low-voltage devices
+loop_field|osbooks-college-physics-bundle|Figure_23_03_02a-5e0d.jpg|Magnetic field of currents|Field of a current loop and a solenoid mapped by compasses
+force_wire|osbooks-college-physics-bundle|Figure_23_07_01a.jpg|Force on a current-carrying wire|Right-hand rule for the force on a wire in a magnetic field
+hydraulic|osbooks-college-physics-bundle|Figure_12_05_01a.jpg|Hydraulic system|Two connected cylinders with pistons of different areas
+brakes|osbooks-college-physics-bundle|Figure_12_05_02a.jpg|Hydraulic brakes|Brake pedal force transmitted by fluid to the brakes
+anchor|osbooks-college-physics-bundle|FIgure_12_07_01a.jpg|Upthrust in water|An anchor and a submarine supported by water
+balloon|osbooks-chemistry-bundle|CNX_Chem_09_00_HotAirBall.jpg|Hot-air balloons|Hot-air balloons rising because of upthrust from cooler air
+bimetal|osbooks-college-physics-bundle|Figure_14_01_01.jpg|Bimetallic strip|A strip of two metals bending as it is heated
+thermom|osbooks-chemistry-bundle|CNX_Chem_05_01_Thermom.jpg|Liquid and bimetallic thermometers|Alcohol thermometer and bimetallic coil thermometer
+tempscales|osbooks-chemistry-bundle|CNX_Chem_01_06_TempScales.jpg|Temperature scales|Fahrenheit, Celsius and kelvin scales compared at fixed points
+heatcap|osbooks-chemistry-bundle|CNX_Chem_05_01_HeatCapacity.jpg|Heat capacity|A large and a small frying pan
+hammer_feather|osbooks-college-physics-bundle|Figure_02_07_00a.jpg|Hammer and feather|Hammer and feather falling together without air resistance
+freefall_ball|osbooks-college-physics-bundle|Figure_02_06_02.jpg|Ball in free fall|Positions and velocities of a falling ball at equal time steps
+cavendish|osbooks-college-physics-bundle|Figure_07_05_08a.jpg|Cavendish experiment|Torsion balance used to measure gravitational attraction between masses
+newton_cannon|osbooks-college-physics-bundle|Figure_03_04_06a.jpg|From projectile to satellite|Projectiles launched faster travel farther until they orbit
+everest|osbooks-anatomy-physiology|01_07_Harsh_Conditions.jpg|Climbers on Everest|Climbers on Mount Everest
+ptable|osbooks-chemistry-bundle|CNX_Chem_02_05_PerTable2.jpg|Groups of the periodic table|Periodic table with alkali metals, alkaline earth metals, halogens and noble gases marked
+ptable_mnm|osbooks-chemistry-bundle|CNX_Chem_01_03_PeriodicPU.jpg|Metals, metalloids and non-metals|Periodic table coloured by metals, metalloids and non-metals
+mendeleev|osbooks-chemistry-bundle|CNX_Chem_02_05_Mendeleev.jpg|Mendeleev and his table|Dmitri Mendeleev and his first periodic table
+radii|osbooks-chemistry-bundle|CNX_Chem_06_05_Radiigraph.jpg|Atomic radius trend|Graph of atomic radius against atomic number with peaks at alkali metals
+en_table|osbooks-chemistry-bundle|CNX_Chem_07_02_ENTable.jpg|Electronegativity values|Periodic table of Pauling electronegativity values
+electrolysis|osbooks-chemistry-bundle|CNX_Chem_01_01_Electrolys.jpg|Decomposition of water|Electrolysis of water into hydrogen and oxygen
+match|osbooks-chemistry-bundle|CNX_Chem_05_00_Match.jpg|Combustion of a match|A match burning
+cu_nitric|osbooks-chemistry-bundle|CNX_Chem_01_03_ChemChange.jpg|Chemical changes|Copper reacting with nitric acid and other chemical changes
+h2o2_rate|osbooks-chemistry-bundle|CNX_Chem_12_01_KDataH2O2.jpg|Reaction rate falls with time|Graph of hydrogen peroxide concentration falling over time
+ammonia_use|osbooks-chemistry-bundle|CNX_Chem_04_02_ammonia.jpg|Uses of ammonia|Ammonia applied as fertiliser and in household cleaner
+dry_ice|osbooks-chemistry-bundle|CNX_Chem_10_00_Punch.jpg|Solid carbon dioxide|Dry ice subliming in a liquid
+fizzy|osbooks-chemistry-bundle|CNX_Chem_11_03_beverage.jpg|Carbonated drink|Carbon dioxide bubbles leaving an opened bottle
+methane_rep|osbooks-chemistry-bundle|CNX_Chem_02_04_MethaneRep.jpg|Ways to show methane|Molecular formula, structural formula, ball-and-stick and space-filling models of methane
+butane_lighter|osbooks-chemistry-bundle|CNX_Chem_10_01_ButanePhase.jpg|Butane in a lighter|Liquid butane inside a disposable lighter
+acetylene|osbooks-chemistry-bundle|CNX_Chem_05_01_OxyacTorch.jpg|Oxyacetylene torch|Flame from burning ethyne (acetylene) in oxygen
+soap|osbooks-chemistry-bundle|CNX_Chem_11_05_emulsoil.jpg|How soap removes oil|Soap molecules surrounding an oil drop in water
+recycle|osbooks-chemistry-bundle|CNX_Chem_20_01_recycle.jpg|Plastic recycling codes|Recycling code symbols printed on plastics
+bigbang|osbooks-college-physics-bundle|Figure_35_01_06a.jpg|Big Bang expansion|Diagram of the universe expanding from a hot dense state
+cmb|osbooks-college-physics-bundle|Figure_35_01_07a.jpg|Cosmic microwave background|Sky map of tiny temperature differences in the microwave background
+galaxies_line|osbooks-college-physics-bundle|Figure_03_05_07-12c0.jpg|Galaxies moving away|Galaxies on a line with velocities proportional to distance
+milkyway|osbooks-college-physics-bundle|Figure_35_01_02a.jpg|The Milky Way|Spiral structure of the Milky Way galaxy
+curvature|osbooks-astronomy|OSC_Astro_29_04_SpaceCurve.jpg|Geometry of the universe|Closed, flat and open geometries of space
+piechart|osbooks-astronomy|OSC_Astro_29_05_PieChart.jpg|Contents of the universe|Pie chart of ordinary matter, dark matter and dark energy
+cosmic_cal|osbooks-astronomy|OSC_Astro_01_09_Cosmic.jpg|Cosmic calendar|The history of the universe compressed into one year
