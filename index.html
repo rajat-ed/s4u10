@@ -568,6 +568,14 @@ fieldset.chips input{width:18px;height:18px;accent-color:var(--pri)}
 .ix .tbl select{min-width:7em}
 .present .pvx .ptscroll{overflow:visible}
 .ix select.ok{border-color:var(--ok);background:var(--ok-soft)}.ix select.no{border-color:var(--bad);background:var(--bad-soft)}
+.chero{grid-template-columns:minmax(0,1fr) auto;gap:24px;padding:20px 24px;margin-bottom:20px;border-radius:14px}
+.chero h1{font-size:clamp(1.45rem,2.6vw,1.9rem);margin:0 0 .25em}
+.chero .lead{font-size:1rem;margin:0 0 .7em;max-width:62ch}
+.chero .cprog{margin:0 0 .7em}
+.chero .btn.lg{min-height:44px;padding:.5em 1.1em}
+.chero-art{grid-template-columns:repeat(2,92px);gap:8px}
+.chero-art span{aspect-ratio:1;padding:4px;border-radius:10px}
+@media(max-width:760px){.chero{grid-template-columns:1fr;padding:16px}.chero-art{display:none}}
 </style>
 
 <script>
