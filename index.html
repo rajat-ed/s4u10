@@ -2024,14 +2024,14 @@ IX.u1pendulum = {
   title: 'Virtual lab: what changes a pendulum’s swing?', code: ['C1.1'], activity: ['C1-A1', 'C1-A3'], assess: ['C1-S1'],
   goal: 'Choose one independent variable, keep the others controlled, and time 10 swings for each value.',
   notice: 'Only the length changes the period. Mass makes no difference, and small starting angles make almost none, so they can be controlled easily.',
-  alt: '<p>A pendulum of length L has period T = 2π√(L/g). With g = 9.79 m s⁻² in Kathmandu: L = 0.20 m gives T ≈ 0.90 s; 0.40 m gives 1.27 s; 0.60 m gives 1.56 s; 0.80 m gives 1.80 s. Changing the mass from 50 g to 200 g leaves T unchanged. Changing the angle from 5° to 20° increases T by less than 1%.</p>',
+  alt: '<p>A pendulum of length L has period T = 2π√(L/g). With g = 9.79 m s⁻² in Kathmandu: L = 0.20 m gives T ≈ 0.90 s; 0.40 m gives 1.27 s; 0.60 m gives 1.56 s; 0.80 m gives 1.80 s. Changing the mass from 50 g to 200 g leaves T unchanged. Changing the angle from 5° to 30° increases T by less than 2% (exact large-angle period, as in the PhET Pendulum Lab).</p>',
   init(body) {
     const g = 9.79; let iv = 'L', rows = [], ang = 0, t0 = 0, run = false;
     body.innerHTML = `<p class="mut">Pick the variable to change. The other two stay at their controlled values (length 50 cm, mass 100 g, angle 10°).</p>${H.seg('iv', [['L', 'Length'], ['m', 'Mass'], ['a', 'Starting angle']], iv)}<div class="sim"></div><div class="sl-host"></div><div class="ctl"><button type="button" class="btn pri" data-a="time">Time 10 swings</button><button type="button" class="btn" data-a="clear">Clear table</button></div><div class="tbl ixres" tabindex="0"></div><div class="plot"></div>`;
     const sim = H.$('.sim', body), sh = H.$('.sl-host', body);
     let v = { L: 50, m: 100, a: 10 };
     const defs = { L: { k: 'L', label: 'Length', min: 20, max: 100, step: 10, v: 50, unit: 'cm' }, m: { k: 'm', label: 'Mass of bob', min: 50, max: 250, step: 50, v: 100, unit: 'g' }, a: { k: 'a', label: 'Starting angle', min: 5, max: 30, step: 5, v: 10, unit: '°' } };
-    const period = () => { const L = v.L / 100, th = v.a * Math.PI / 180; return 2 * Math.PI * Math.sqrt(L / g) * (1 + th * th / 16); };
+    const period = () => { const L = v.L / 100, th = v.a * Math.PI / 180; let x = 1, y = Math.cos(th / 2); for (let i = 0; i < 8; i++) { const m = (x + y) / 2; y = Math.sqrt(x * y); x = m; } return 2 * Math.PI * Math.sqrt(L / g) / x; };
     const draw = th => { const L = 60 + v.L * 2.2, x = 260 + L * Math.sin(th), y = 30 + L * Math.cos(th), r = 8 + v.m / 25; sim.innerHTML = `<svg viewBox="0 0 520 300" role="img" aria-label="Pendulum of length ${v.L} centimetres"><rect x="160" y="18" width="200" height="12" rx="3" fill="var(--mut)"/><line x1="260" y1="30" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${H.C[0]}" stroke="var(--ink)"/><path d="M260 30 L${(260 + 40 * Math.sin(v.a * Math.PI / 180)).toFixed(1)} ${(30 + 40 * Math.cos(v.a * Math.PI / 180)).toFixed(1)}" stroke="var(--acc)" stroke-dasharray="4 3"/><text x="16" y="286" font-size="14" fill="var(--mut)">g = 9.79 m s⁻² (Kathmandu)</text></svg>`; };
     const sliders = () => { sh.innerHTML = ''; v = { L: 50, m: 100, a: 10 }; H.sliders(sh, [defs[iv]], vals => { v[iv] = vals[iv]; if (!run) draw(v.a * Math.PI / 180); }); };
     const table = () => {
@@ -2040,7 +2040,10 @@ IX.u1pendulum = {
       if (rows.length > 1) { const xs = rows.map(r => r.x), ys = rows.map(r => r.t10 / 10); const xmin = Math.min(...xs), xmax = Math.max(...xs); H.$('.plot', body).innerHTML = H.lineChart({ series: [{ name: 'Period', pts: rows.slice().sort((a, b) => a.x - b.x).map(r => [r.x, +(r.t10 / 10).toFixed(3)]) }], x: { label: lab, min: xmin, max: xmax === xmin ? xmin + 1 : xmax, step: Math.max(1, (xmax - xmin) / 4) }, y: { label: 'Period T (s)', min: 0, max: 2.2, step: 0.5 }, label: 'Graph of period against ' + lab }); } else H.$('.plot', body).innerHTML = '';
     };
     let raf = 0;
-    const animate = t => { if (!run) return; const T = period(), th = v.a * Math.PI / 180 * Math.cos(2 * Math.PI * (t - t0) / 1000 / T); draw(th); if ((t - t0) / 1000 < Math.min(3 * T, 5)) raf = requestAnimationFrame(animate); else { run = false; draw(v.a * Math.PI / 180); } };
+    let th = 0, om = 0, tl = 0;
+    const acc = x => -g / (v.L / 100) * Math.sin(x);
+    const rk = h => { const k1t = om, k1o = acc(th), k2t = om + h / 2 * k1o, k2o = acc(th + h / 2 * k1t), k3t = om + h / 2 * k2o, k3o = acc(th + h / 2 * k2t), k4t = om + h * k3o, k4o = acc(th + h * k3t); th += h / 6 * (k1t + 2 * k2t + 2 * k3t + k4t); om += h / 6 * (k1o + 2 * k2o + 2 * k3o + k4o); };
+    const animate = t => { if (!run) return; const dt = Math.min(0.05, (t - tl) / 1000); tl = t; for (let i = 0; i < 10; i++) rk(dt / 10); draw(th); if ((t - t0) / 1000 < Math.min(3 * period(), 5)) raf = requestAnimationFrame(animate); else { run = false; draw(v.a * Math.PI / 180); } };
     H.segWire(body, 'iv', x => { iv = x; rows = []; sliders(); table(); });
     body.addEventListener('click', e => {
       const a = e.target.closest('[data-a]'); if (!a) return;
@@ -2048,7 +2051,7 @@ IX.u1pendulum = {
       const T = period(), err = (Math.sin(rows.length * 12.9898 + v[iv]) * 0.5) * 0.12;
       rows = rows.filter(r => r.x !== v[iv]); rows.push({ x: v[iv], t10: T * 10 + err }); table();
       H.say(`Time for 10 swings: ${(T * 10 + err).toFixed(2)} seconds.`);
-      if (!H.reduce()) { run = true; t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(animate); }
+      if (!H.reduce()) { run = true; th = v.a * Math.PI / 180; om = 0; t0 = tl = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(animate); }
     });
     sliders(); table();
     return { destroy() { run = false; cancelAnimationFrame(raf); } };
@@ -2637,7 +2640,7 @@ IX.u4divide = {
 IX.u4dna3D = {
   title: 'DNA double helix in 3D', code: ['C4.2'], tag: '3D', activity: ['C4-A3'], assess: ['C4-S2'],
   goal: 'Turn the double helix and tap a rung to see which bases pair.',
-  notice: 'The two backbones wind round each other; every rung is A with T or G with C, so the rungs are all the same width.',
+  notice: 'The two sugar–phosphate backbones wind round each other, one full turn every 10.5 base pairs, leaving a wide major groove and a narrow minor groove. Every rung is A with T or G with C, so the rungs are all the same width.',
   alt: '<p>Two sugar–phosphate backbones twist into a right-handed spiral with about 10 base pairs per turn. Rungs are base pairs: adenine–thymine (two hydrogen bonds) and guanine–cytosine (three hydrogen bonds).</p>',
   init(body) {
     const seq = 'ATGCGTACCGATTGCA', comp = { A: 'T', T: 'A', G: 'C', C: 'G' }, col = { A: 0xd64545, T: 0xe0b341, G: 0x3a9a5b, C: 0x3c6fd1 }, colS = { A: '#d64545', T: '#e0b341', G: '#3a9a5b', C: '#3c6fd1' };
@@ -2646,14 +2649,17 @@ IX.u4dna3D = {
       hint: 'Tap Interact, then drag to turn the helix and tap a rung.', fallback, camZ: 11,
       build(THREE, root, cam, info) {
         const pick = [], bb = new THREE.MeshPhysicalMaterial({ color: 0x8a8f99, roughness: 0.35, clearcoat: 0.4 }), sg = new THREE.SphereGeometry(0.22, 16, 12), n = seq.length;
+        const R = 1.4, rise = 0.476, twist = 2 * Math.PI / 10.5, off = 2.4, up = new THREE.Vector3(0, 1, 0);
+        const seg = (p, q, mat, rad) => { const d = new THREE.Vector3().subVectors(q, p), m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, d.length(), 10), mat); m.position.copy(p).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(up, d.clone().normalize()); return m; };
+        const prev = [null, null];
         for (let i = 0; i < n; i++) {
-          const a = i * 0.6, y = (i - n / 2) * 0.42;
-          [0, Math.PI].forEach((ph, s) => { const p = new THREE.Mesh(sg, bb); p.position.set(1.4 * Math.cos(a + ph), y, 1.4 * Math.sin(a + ph)); root.add(p); });
+          const a = i * twist, y = (i - n / 2) * rise, p1 = new THREE.Vector3(R * Math.cos(a), y, R * Math.sin(a)), p2 = new THREE.Vector3(R * Math.cos(a + off), y, R * Math.sin(a + off)), mid = p1.clone().add(p2).multiplyScalar(0.5);
+          [p1, p2].forEach((p, s) => { const sp = new THREE.Mesh(sg, bb); sp.position.copy(p); root.add(sp); if (prev[s]) root.add(seg(prev[s], p, bb, 0.09)); prev[s] = p; });
           const b1 = seq[i], b2 = comp[b1];
-          [[b1, 0], [b2, Math.PI]].forEach(([b, ph]) => { const g = new THREE.CylinderGeometry(0.11, 0.11, 1.3, 10); const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: col[b], roughness: 0.4 })); m.position.set(0.7 * Math.cos(a + ph), y, 0.7 * Math.sin(a + ph)); m.rotation.z = Math.PI / 2; m.rotation.y = -(a + ph); m.userData = { pair: `${b1}–${b2}` }; root.add(m); pick.push(m); });
+          [[b1, p1], [b2, p2]].forEach(([b, p]) => { const m = seg(p, mid, new THREE.MeshPhysicalMaterial({ color: col[b], roughness: 0.4 }), 0.11); m.userData = { pair: `${b1}–${b2}`, i }; root.add(m); pick.push(m); });
         }
         root.rotation.set(0.2, 0, 0.35);
-        return { pickables: pick, onPick(o) { pick.forEach(p => p.material.emissive.setHex(p.userData.pair === o.userData.pair && p.position.y === o.position.y ? 0x333333 : 0)); const p = o.userData.pair; info.innerHTML = `<h4>Base pair ${p}</h4><p style="margin:0">${p.indexOf('A') > -1 ? 'Adenine pairs with thymine, joined by two hydrogen bonds.' : 'Guanine pairs with cytosine, joined by three hydrogen bonds.'}</p>`; }, tick() { root.rotation.y += 0.004; }, zMin: 6, zMax: 16 };
+        return { pickables: pick, onPick(o) { pick.forEach(p => p.material.emissive.setHex(p.userData.i === o.userData.i ? 0x333333 : 0)); const p = o.userData.pair; info.innerHTML = `<h4>Base pair ${p}</h4><p style="margin:0">${p.indexOf('A') > -1 ? 'Adenine pairs with thymine, joined by two hydrogen bonds.' : 'Guanine pairs with cytosine, joined by three hydrogen bonds.'}</p>`; }, tick() { root.rotation.y += 0.004; }, zMin: 6, zMax: 16 };
       }
     });
   }
@@ -3353,13 +3359,13 @@ IX.u7grav = {
   title: 'Gravitational force calculator', code: ['C7.1'], activity: ['C7-A1', 'C7-A2'], assess: ['C7-S1'],
   goal: 'Choose a pair of bodies or set your own masses and distance, and watch how the force changes.',
   notice: 'Doubling one mass doubles the force; doubling the distance cuts it to a quarter.',
-  alt: '<p>F = G m₁m₂/d². Earth–Moon: 2.0 × 10²⁰ N. Earth–Sun (1.99 × 10³⁰ kg, 1.50 × 10¹¹ m): 3.5 × 10²² N. Two 50 kg students 1 m apart: 1.7 × 10⁻⁷ N. Earth and a 50 kg student on the surface: 490 N.</p>',
+  alt: '<p>F = G m₁m₂/d². Earth–Moon: 2.0 × 10²⁰ N. Earth–Sun (1.99 × 10³⁰ kg, 1.50 × 10¹¹ m): 3.5 × 10²² N. Two 50 kg students 1 m apart: 1.7 × 10⁻⁷ N. Earth and a 50 kg student on the surface: 491 N. Values: G = 6.674 × 10⁻¹¹ N m² kg⁻², Earth 5.97 × 10²⁴ kg, radius 6.371 × 10⁶ m.</p>',
   init(body) {
-    const G = 6.67e-11, P = { s: ['Two students', 50, 50, 1], e: ['Earth and a 50 kg student', 6.0e24, 50, 6.4e6], m: ['Earth and Moon', 6.0e24, 7.35e22, 3.84e8], u: ['Earth and Sun', 6.0e24, 1.99e30, 1.5e11] };
+    const G = 6.674e-11, P = { s: ['Two students', 50, 50, 1], e: ['Earth and a 50 kg student', 5.97e24, 50, 6.371e6], m: ['Earth and Moon', 5.97e24, 7.35e22, 3.844e8], u: ['Earth and Sun', 5.97e24, 1.989e30, 1.496e11] };
     let base = P.s;
-    body.innerHTML = `${H.seg('gp', Object.keys(P).map(k => [k, P[k][0]]), 's')}<div class="sl-h"></div><div class="calcout" aria-live="polite"></div>`;
+    body.innerHTML = `${H.seg('gp', Object.keys(P).map(k => [k, P[k][0]]), 's')}<div class="sim"></div><div class="sl-h"></div><div class="calcout" aria-live="polite"></div>`;
     const sh = H.$('.sl-h', body), out = H.$('.calcout', body);
-    const mk = () => { sh.innerHTML = ''; H.sliders(sh, [{ k: 'a', label: 'Multiply mass 1 by', min: 1, max: 4, v: 1, fmt: x => '× ' + x }, { k: 'b', label: 'Multiply mass 2 by', min: 1, max: 4, v: 1, fmt: x => '× ' + x }, { k: 'd', label: 'Multiply distance by', min: 1, max: 4, v: 1, fmt: x => '× ' + x }], v => { const m1 = base[1] * v.a, m2 = base[2] * v.b, d = base[3] * v.d, F = G * m1 * m2 / (d * d), F0 = G * base[1] * base[2] / (base[3] * base[3]); out.innerHTML = `<p>m₁ = ${H.num(m1)} kg, m₂ = ${H.num(m2)} kg, d = ${H.num(d)} m</p><p class="fx" style="font-size:1.2rem">F = ${H.num(F, 3)} N</p><p>${F === F0 ? 'This is the starting force.' : `The force is <strong>${H.num(F / F0, 3)} times</strong> the starting force (${v.a} × ${v.b} ÷ ${v.d}² = ${H.num(v.a * v.b / (v.d * v.d), 3)}).`}</p>`; }); };
+    const mk = () => { sh.innerHTML = ''; H.sliders(sh, [{ k: 'a', label: 'Multiply mass 1 by', min: 1, max: 4, v: 1, fmt: x => '× ' + x }, { k: 'b', label: 'Multiply mass 2 by', min: 1, max: 4, v: 1, fmt: x => '× ' + x }, { k: 'd', label: 'Multiply distance by', min: 1, max: 4, v: 1, fmt: x => '× ' + x }], v => { const m1 = base[1] * v.a, m2 = base[2] * v.b, d = base[3] * v.d, F = G * m1 * m2 / (d * d), F0 = G * base[1] * base[2] / (base[3] * base[3]); const r1 = 14 + 6 * Math.log2(v.a), r2 = 14 + 6 * Math.log2(v.b), x1 = 260 - 40 - 30 * v.d, x2 = 260 + 40 + 30 * v.d, L = Math.max(8, Math.min(120, 40 * F / F0)); H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 150" role="img" aria-label="Two bodies pulling on each other with equal and opposite forces"><line x1="${x1}" y1="118" x2="${x2}" y2="118" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="260" y="138" text-anchor="middle" font-size="13" fill="var(--mut)">d × ${v.d}</text><circle cx="${x1}" cy="70" r="${r1}" fill="${H.C[0]}"/><circle cx="${x2}" cy="70" r="${r2}" fill="${H.C[1]}"/>${H.arrow(x1, 70, x1 + L, 70, 'var(--ink)', 3)}${H.arrow(x2, 70, x2 - L, 70, 'var(--ink)', 3)}<text x="${x1}" y="${70 - r1 - 8}" text-anchor="middle" font-size="12" fill="var(--ink)">m₁ × ${v.a}</text><text x="${x2}" y="${70 - r2 - 8}" text-anchor="middle" font-size="12" fill="var(--ink)">m₂ × ${v.b}</text></svg><p class="mut" style="margin:0">The two arrows are always equal in length: each body pulls the other with the same force (Newton’s third law). Arrow length shows the force relative to the start.</p>`; out.innerHTML = `<p>m₁ = ${H.num(m1)} kg, m₂ = ${H.num(m2)} kg, d = ${H.num(d)} m</p><p class="fx" style="font-size:1.2rem">F = ${H.num(F, 3)} N</p><p>${F === F0 ? 'This is the starting force.' : `The force is <strong>${H.num(F / F0, 3)} times</strong> the starting force (${v.a} × ${v.b} ÷ ${v.d}² = ${H.num(v.a * v.b / (v.d * v.d), 3)}).`}</p>`; }); };
     H.segWire(body, 'gp', k => { base = P[k]; mk(); }); mk();
   }
 };
@@ -3378,9 +3384,9 @@ IX.u7fall = {
   title: 'Drop test: with and without air', code: ['C7.3', 'C7.4'], activity: ['C7-A4', 'C7-A5'], assess: ['C7-S4'],
   goal: 'Drop a coin and a feather from the chosen height, in air or in a vacuum, and compare the times.',
   notice: 'In a vacuum both land together, at the time given by h = ½gt². In air the feather reaches a low terminal velocity almost at once.',
-  alt: '<p>From 2 m: in a vacuum both take 0.64 s (v = 6.3 m s⁻¹). In air the coin takes about 0.64 s and the feather, with a terminal velocity of about 0.5 m s⁻¹, takes about 4 s. From 10 m in a vacuum: 1.43 s, 14 m s⁻¹.</p>',
+  alt: '<p>From 2 m: in a vacuum both take 0.64 s (v = 6.3 m s⁻¹). In air the coin (5 g, terminal velocity about 12 m s⁻¹) takes about 0.66 s and the feather, with a terminal velocity of about 0.5 m s⁻¹, takes about 4 s. From 10 m in a vacuum: 1.43 s, 14 m s⁻¹.</p>',
   init(body) {
-    const g = 9.8, B = { coin: { k: 0.00004, m: 0.005, c: '#d4a017' }, feather: { k: 0.000784, m: 0.00002, c: 'var(--mut)' } };
+    const g = 9.8, B = { coin: { k: 0.00032, m: 0.005, c: '#d4a017' }, feather: { k: 0.000784, m: 0.00002, c: 'var(--mut)' } };
     let air = true, raf = 0;
     body.innerHTML = `${H.seg('fa', [['air', 'In air'], ['vac', 'In a vacuum tube']], 'air')}<div class="sl-h"></div><div class="sim"></div><div class="ctl"><button type="button" class="btn pri" data-a="drop">Drop both</button></div><div class="readout" aria-live="polite"></div>`;
     let h = 2; H.sliders(H.$('.sl-h', body), [{ k: 'h', label: 'Drop height', min: 1, max: 10, step: 0.5, v: 2, unit: 'm', fmt: x => x.toFixed(1) }], v => { h = v.h; draw(0, 0); H.$('.readout', body).innerHTML = `Free-fall prediction: t = √(2h/g) = <b>${Math.sqrt(2 * h / g).toFixed(2)} s</b>`; });
@@ -3396,17 +3402,17 @@ IX.u7drag = {
   title: 'Skydive: weight, drag and terminal velocity', code: ['C7.4'], activity: ['C7-A6'], assess: ['C7-S4'],
   goal: 'Step through a jump and open the parachute at the right moment. Watch the speed–time graph.',
   notice: 'Speed rises until drag equals weight, then stays level. Opening the parachute makes drag bigger than weight, so the diver slows to a new, lower terminal velocity.',
-  alt: '<p>An 80 kg skydiver accelerates at 9.8 m s⁻² at first; drag grows with speed until, at about 55 m s⁻¹ after about 15 s, it balances the weight of 784 N. Opening the parachute increases the drag area about 100 times; speed drops within a few seconds to about 5 m s⁻¹.</p>',
+  alt: '<p>An 80 kg skydiver accelerates at 9.8 m s⁻² at first; drag grows with speed until, at about 55 m s⁻¹ after about 15 s, it balances the weight of 784 N. Opening the parachute increases the drag about 120 times as the canopy fills over about 3 seconds; speed drops to about 5 m s⁻¹, with a peak slowing of a few g.</p>',
   init(body) {
     const m = 80, g = 9.8, k1 = m * g / (55 * 55), k2 = m * g / (5 * 5);
     let open = 25;
     body.innerHTML = '<div class="plot"></div><div class="readout" aria-live="polite"></div>';
     H.sliders(body, [{ k: 'o', label: 'Open parachute at', min: 5, max: 40, v: 25, unit: 's' }], v => {
       open = v.o; let t = 0, s = 0; const pts = []; const dt = 0.05;
-      while (t <= 50) { const k = t < open ? k1 : k2; const a = g - (k / m) * s * Math.abs(s); s += a * dt; t += dt; if (Math.abs(t - Math.round(t)) < dt / 2) pts.push([+t.toFixed(0), +s.toFixed(1)]); }
+      let peak = 0; pts.push([0, 0]); for (let i = 1; i <= 1000; i++) { const tt = (i - 1) * dt, f = Math.min(1, Math.max(0, (tt - open) / 3)), k = k1 + (k2 - k1) * f * f, a = g - (k / m) * s * Math.abs(s); peak = Math.max(peak, -a); s += a * dt; t = i * dt; if (i % 20 === 0) pts.push([i / 20, +s.toFixed(1)]); }
       H.$('.plot', body).innerHTML = H.lineChart({ series: [{ name: 'Speed', pts, dots: false }], x: { label: 'Time (s)', min: 0, max: 50, step: 10 }, y: { label: 'Speed (m s⁻¹)', min: 0, max: 60, step: 10 }, marks: [{ x: open, label: 'parachute opens' }], label: 'Speed of a skydiver against time' });
       const vt = pts.find(p => p[0] === Math.min(50, open)) || pts[pts.length - 1];
-      H.$('.readout', body).innerHTML = `Speed when the parachute opens: <b>${vt[1]} m s⁻¹</b> · Landing speed: <b>${pts[pts.length - 1][1]} m s⁻¹</b>${open < 12 ? ' · The diver had not yet reached terminal velocity.' : ''}`;
+      H.$('.readout', body).innerHTML = `Speed when the parachute opens: <b>${vt[1]} m s⁻¹</b> · Landing speed: <b>${pts[pts.length - 1][1]} m s⁻¹</b> · Strongest slowing while the canopy fills: about <b>${(peak / g).toFixed(1)} g</b>${open < 12 ? ' · The diver had not yet reached terminal velocity.' : ''}`;
     });
   }
 };
@@ -3560,8 +3566,8 @@ IX.u8lab = {
     body.innerHTML = `<div class="filters"><div class="field"><label for="u8m">Body (volume 100 cm³)</label><select id="u8m">${Object.keys(M).map(k => `<option value="${k}">${M[k][0]}</option>`).join('')}</select></div><div class="field"><label for="u8l">Liquid</label><select id="u8l">${Object.keys(Lq).map(k => `<option value="${k}">${Lq[k][0]}</option>`).join('')}</select></div></div><div class="sim"></div><div class="sl-h"></div><div class="tbl ixres" tabindex="0"></div>`;
     const draw = () => {
       const W = M[m][1] * V / 1000 * g, rl = Lq[l][1], maxSub = Math.min(V, M[m][1] * V / rl), sub = Math.min(V * dip / 100, maxSub), up = sub * rl / 1000 * g, read = Math.max(0, W - up), floats = M[m][1] < rl && dip >= M[m][1] / rl * 100;
-      const by = 70 + dip * 1.1, spr = 30 + Math.min(60, read * 5);
-      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 280" role="img" aria-label="Spring balance and overflow can"><line x1="160" y1="10" x2="160" y2="${spr}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/><rect x="140" y="${spr}" width="40" height="16" rx="3" fill="var(--mut)"/><text x="190" y="${spr + 12}" font-size="13" fill="var(--ink)">${read.toFixed(2)} N</text><line x1="160" y1="${spr + 16}" x2="160" y2="${by}" stroke="var(--ink)"/><rect x="135" y="${by}" width="50" height="50" fill="${m === 'wood' ? '#c8955a' : m === 'iron' ? '#6d6f73' : m === 'al' ? '#b7bcc4' : '#8d8170'}" stroke="#333"/><path d="M90 140 V260 H230 V140 M230 160 H290 V175" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="92" y="160" width="136" height="98" fill="#cfe2ff" opacity=".85"/><rect x="290" y="200" width="70" height="60" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="292" y="${258 - sub * 0.5}" width="66" height="${sub * 0.5}" fill="#cfe2ff"/><text x="290" y="195" font-size="12" fill="var(--mut)">overflow: ${sub.toFixed(0)} cm³</text></svg>`;
+      const subPct = sub / V * 100, by = 110 + subPct * 0.5, spr = 30 + Math.min(60, read * 5);
+      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 280" role="img" aria-label="Spring balance and overflow can"><line x1="160" y1="10" x2="160" y2="${spr}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/><rect x="140" y="${spr}" width="40" height="16" rx="3" fill="var(--mut)"/><text x="190" y="${spr + 12}" font-size="13" fill="var(--ink)">${read.toFixed(2)} N</text><line x1="160" y1="${spr + 16}" x2="160" y2="${by}" stroke="var(--ink)"/><rect x="135" y="${by}" width="50" height="50" fill="${m === 'wood' ? '#c8955a' : m === 'iron' ? '#6d6f73' : m === 'al' ? '#b7bcc4' : '#8d8170'}" stroke="#333"/><path d="M90 140 V260 H230 V140 M230 160 H290 V175" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="92" y="160" width="136" height="98" fill="#cfe2ff" opacity=".6"/><rect x="290" y="200" width="70" height="60" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="292" y="${258 - sub * 0.5}" width="66" height="${sub * 0.5}" fill="#cfe2ff"/><text x="290" y="195" font-size="12" fill="var(--mut)">overflow: ${sub.toFixed(0)} cm³</text></svg>`;
       H.$('.ixres', body).innerHTML = `<table><caption class="vh">Readings</caption><tbody><tr><th scope="row">Weight in air</th><td>${W.toFixed(2)} N</td></tr><tr><th scope="row">Reading now</th><td>${read.toFixed(2)} N${floats ? ' (floating: balance slack)' : ''}</td></tr><tr><th scope="row">Loss of weight (upthrust)</th><td><strong>${up.toFixed(2)} N</strong></td></tr><tr><th scope="row">Liquid displaced</th><td>${sub.toFixed(0)} cm³ = ${(sub * rl).toFixed(0)} g, weight <strong>${up.toFixed(2)} N</strong></td></tr></tbody></table>`;
     };
     H.sliders(H.$('.sl-h', body), [{ k: 'd', label: 'Lower the body', min: 0, max: 100, step: 5, v: 0, unit: '% under' }], v => { dip = v.d; draw(); });
@@ -3577,7 +3583,7 @@ IX.u8float = {
     const B = [['Ice', 0.92], ['Pine wood', 0.60], ['Candle wax', 0.90], ['Human body', 0.98], ['Aluminium', 2.70], ['Mustard oil drop', 0.91]], L = [['Fresh water', 1.00], ['Salt water', 1.03], ['Kerosene', 0.80]];
     let b = 0, l = 0;
     body.innerHTML = `<div class="filters"><div class="field"><label for="fb">Body</label><select id="fb">${B.map((x, i) => `<option value="${i}">${x[0]} (${x[1]} g/cm³)</option>`).join('')}</select></div><div class="field"><label for="fl">Liquid</label><select id="fl">${L.map((x, i) => `<option value="${i}">${x[0]} (${x[1]} g/cm³)</option>`).join('')}</select></div></div><div class="sim"></div><p class="info" aria-live="polite"></p>`;
-    const draw = () => { const f = B[b][1] / L[l][1], sink = f > 1, y = sink ? 190 : 100 - 60 + f * 60; H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 240" role="img" aria-label="${B[b][0]} in ${L[l][0]}"><rect x="60" y="100" width="400" height="130" fill="${l === 2 ? '#f6e7b4' : '#cfe2ff'}"/><line x1="60" y1="100" x2="460" y2="100" stroke="#2f6fd0" stroke-width="2"/><rect x="220" y="${y - 60}" width="80" height="60" fill="#b07a3c" opacity=".85" stroke="#333"/></svg>`; H.$('.info', body).innerHTML = sink ? `<strong>Sinks.</strong> Its density is ${f.toFixed(2)} times the liquid’s, so even fully under, upthrust is less than its weight.` : `<strong>Floats</strong> with ${(f * 100).toFixed(0)}% of its volume under the surface, displacing its own weight of liquid.`; };
+    const draw = () => { const f = B[b][1] / L[l][1], sink = f > 1, y = sink ? 229 : 100 + f * 60; H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 240" role="img" aria-label="${B[b][0]} in ${L[l][0]}"><rect x="60" y="100" width="400" height="130" fill="${l === 2 ? '#f6e7b4' : '#cfe2ff'}"/><line x1="60" y1="100" x2="460" y2="100" stroke="#2f6fd0" stroke-width="2"/><rect x="220" y="${y - 60}" width="80" height="60" fill="#b07a3c" opacity=".85" stroke="#333"/></svg>`; H.$('.info', body).innerHTML = sink ? `<strong>Sinks.</strong> Its density is ${f.toFixed(2)} times the liquid’s, so even fully under, upthrust is less than its weight.` : `<strong>Floats</strong> with ${(f * 100).toFixed(0)}% of its volume under the surface, displacing its own weight of liquid.`; };
     body.addEventListener('change', e => { if (e.target.id === 'fb') b = +e.target.value; if (e.target.id === 'fl') l = +e.target.value; draw(); }); draw();
   }
 };
@@ -3711,53 +3717,67 @@ IX.u9flow = {
   title: 'Heat flows until temperatures are equal', code: ['C9.1'], activity: ['C9-A1'], assess: ['C9-S1'],
   goal: 'Put a hot metal block into cold water and watch the temperatures and the heat transferred.',
   notice: 'Heat stops flowing when both reach the same temperature. The final temperature is closer to the water’s because water needs much more heat to change temperature.',
-  alt: '<p>A 0.5 kg iron block at 100 °C placed in 1 kg of water at 20 °C: final temperature about 23.9 °C; heat transferred about 17 kJ. The block cools by 76 °C while the water warms by only 3.9 °C.</p>',
+  alt: '<p>A 0.5 kg iron block at 100 °C placed in 1 kg of water at 20 °C: final temperature about 24.1 °C; heat transferred about 17.1 kJ, assuming no heat is lost to the surroundings. The block cools by 76 °C while the water warms by only 4.1 °C.</p>',
   init(body) {
     body.innerHTML = '<div class="plot"></div><div class="readout" aria-live="polite"></div>';
     H.sliders(body, [{ k: 'tb', label: 'Iron block temperature', min: 40, max: 200, step: 10, v: 100, unit: '°C' }, { k: 'mb', label: 'Iron block mass', min: 0.1, max: 2, step: 0.1, v: 0.5, unit: 'kg', fmt: x => x.toFixed(1) }, { k: 'mw', label: 'Mass of water', min: 0.2, max: 3, step: 0.1, v: 1, unit: 'kg', fmt: x => x.toFixed(1) }], v => {
       const cb = 450, cw = 4200, tw = 20, Tf = (v.mb * cb * v.tb + v.mw * cw * tw) / (v.mb * cb + v.mw * cw), Q = v.mb * cb * (v.tb - Tf), k = 0.25 * (1 / (v.mb * cb) + 1 / (v.mw * cw)) * 600;
       const pb = [], pw = []; for (let t = 0; t <= 20; t++) { const f = Math.exp(-k * t); pb.push([t, +(Tf + (v.tb - Tf) * f).toFixed(1)]); pw.push([t, +(Tf + (tw - Tf) * f).toFixed(1)]); }
       H.$('.plot', body).innerHTML = H.lineChart({ series: [{ name: 'Iron block', pts: pb, color: H.C[4], dots: false }, { name: 'Water', pts: pw, color: H.C[0], dots: false }], x: { label: 'Time (minutes)', min: 0, max: 20, step: 5 }, y: { label: 'Temperature (°C)', min: 0, max: 200, step: 40 }, label: 'Temperatures of block and water meeting' });
-      H.$('.readout', body).innerHTML = `Final temperature: <b>${Tf.toFixed(1)} °C</b> · Heat passed from block to water: <b>${H.num(Q / 1000, 1)} kJ</b>`;
+      H.$('.readout', body).innerHTML = `Final temperature: <b>${Tf.toFixed(1)} °C</b> · Heat passed from block to water: <b>${H.num(Q / 1000, 1)} kJ</b> (iron c = 450, water c = 4,200 J kg⁻¹ °C⁻¹; no heat lost to the surroundings)`;
     });
   }
 };
 IX.u9particles = {
   title: 'Molecules and expansion', code: ['C9.2'], activity: ['C9-A2'], assess: ['C9-S2'],
-  goal: 'Raise the temperature and watch the particles of a solid, then a liquid, then a gas.',
-  notice: 'Particles always move. Heating makes them move faster and push farther apart, so the substance takes up more space.',
-  alt: '<p>At low temperature particles vibrate about fixed positions close together (solid). As temperature rises they vibrate more and the spacing grows slightly. Above the melting point they slide past each other (liquid). Above the boiling point they move freely and far apart (gas).</p>',
+  goal: 'Raise the temperature and watch the particles of a substance in a container as a solid, a liquid and a gas.',
+  notice: 'Particles always move. Heating makes them move faster and push farther apart, so the substance takes up more space: a little more as a solid, a little more again on melting, and far more as a gas.',
+  alt: '<p>Model substance that melts at 0 °C and boils at 100 °C, like water, but expanding on melting as most substances do. Solid: particles vibrate about fixed places in a lattice at the bottom of the container; the lattice spacing grows slightly as it warms. Liquid: particles stay touching but slide past each other and fill the bottom of the container, taking up a little more room than the solid. Gas: particles fly apart and fill the whole container. Particle speed is proportional to the square root of the absolute temperature.</p>',
   init(body) {
-    const cv = H.canvas(body, 520, 260, 'Animated particles'); const N = 64, P = [];
-    for (let i = 0; i < N; i++) P.push({ hx: 60 + (i % 8) * 26, hy: 70 + Math.floor(i / 8) * 22, x: 0, y: 0, vx: (Math.random() - 0.5), vy: (Math.random() - 0.5) });
-    P.forEach(p => { p.x = p.hx; p.y = p.hy; });
-    let T = 20; const info = document.createElement('p'); info.className = 'readout'; body.appendChild(info);
-    const frame = () => {
-      const g = cv.g, sp = Math.sqrt((T + 273) / 273), state = T < 0 ? 0 : T < 100 ? 1 : 2, ink = cv.css('--pri'); g.clearRect(0, 0, 520, 260); g.strokeStyle = cv.css('--line'); g.strokeRect(20, 20, 480, 220);
-      const scale = state === 0 ? 1 + (T + 40) / 2000 : 1;
-      P.forEach(p => {
-        if (state === 0) { const hx = 260 + (p.hx - 151) * scale, hy = 140 + (p.hy - 147) * scale; p.x = hx + (Math.random() - 0.5) * 2 * sp; p.y = hy + (Math.random() - 0.5) * 2 * sp; }
-        else { const s = state === 1 ? 1.2 * sp : 4 * sp; p.x += p.vx * s; p.y += p.vy * s; if (state === 1 && p.y < 110) { p.vy = Math.abs(p.vy); } if (p.x < 28 || p.x > 492) p.vx *= -1; if (p.y < 28 || p.y > 232) p.vy *= -1; p.x = Math.max(28, Math.min(492, p.x)); p.y = Math.max(28, Math.min(232, p.y)); }
-        g.beginPath(); g.arc(p.x, p.y, 8, 0, 7); g.fillStyle = ink; g.fill();
-      });
+    const W = 520, Hh = 260, N = 48, R = 8, box = { x0: 20, y0: 20, x1: 500, y1: 240 }, P = [];
+    const cv = H.canvas(body, W, Hh, 'Particles of a substance in a container');
+    const info = document.createElement('p'); info.className = 'readout'; info.setAttribute('aria-live', 'polite'); body.appendChild(info);
+    let T = -20, state = 0, last = -1;
+    const cols = 12, rows = 4, home = i => { const sp = 2 * R + 1.5 + Math.max(0, (T + 60)) * 0.012; const c = i % cols, r = Math.floor(i / cols); return [W / 2 + (c - (cols - 1) / 2) * sp + (r % 2) * sp / 2 - sp / 4, box.y1 - R - 1 - r * sp * 0.87]; };
+    for (let i = 0; i < N; i++) { const h = home(i); P.push({ x: h[0], y: h[1], vx: Math.random() - 0.5, vy: Math.random() - 0.5 }); }
+    const speed = () => 1.4 * Math.sqrt((T + 273) / 273);
+    const physics = () => {
+      const s = speed();
+      if (state === 0) { P.forEach((p, i) => { const h = home(i), amp = 0.6 * s; p.x = h[0] + (Math.random() - 0.5) * 2 * amp; p.y = h[1] + (Math.random() - 0.5) * 2 * amp; }); return; }
+      const g = state === 1 ? 0.12 : 0.0, sub = 3;
+      for (let k = 0; k < sub; k++) {
+        P.forEach(p => { p.vy += g / sub; p.x += p.vx / sub; p.y += p.vy / sub; if (p.x < box.x0 + R) { p.x = box.x0 + R; p.vx = Math.abs(p.vx); } if (p.x > box.x1 - R) { p.x = box.x1 - R; p.vx = -Math.abs(p.vx); } if (p.y < box.y0 + R) { p.y = box.y0 + R; p.vy = Math.abs(p.vy); } if (p.y > box.y1 - R) { p.y = box.y1 - R; p.vy = -Math.abs(p.vy); } });
+        for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > 0 && d < 2 * R) { const nx = dx / d, ny = dy / d, ov = (2 * R - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov; const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rel < 0) { a.vx += rel * nx; a.vy += rel * ny; b.vx -= rel * nx; b.vy -= rel * ny; } } }
+      }
+      const ke = Math.sqrt(P.reduce((t, p) => t + p.vx * p.vx + p.vy * p.vy, 0) / N) || 1, f = s / ke; P.forEach(p => { p.vx *= f; p.vy *= f; });
     };
-    H.sliders(body, [{ k: 't', label: 'Temperature', min: -40, max: 200, step: 5, v: 20, unit: '°C' }], v => { T = v.t; info.innerHTML = `State: <b>${T < 0 ? 'solid (ice)' : T < 100 ? 'liquid (water)' : 'gas (steam)'}</b> · Particle speed rises with temperature`; if (H.reduce()) frame(0); });
+    const frame = () => {
+      const ns = T < 0 ? 0 : T < 100 ? 1 : 2; if (ns !== state) { if (ns > state) P.forEach(p => { const a = Math.random() * 6.28; p.vx = Math.cos(a); p.vy = Math.sin(a); }); if (ns === 0) P.forEach((p, i) => { const h = home(i); p.x = h[0]; p.y = h[1]; }); state = ns; }
+      physics();
+      const g = cv.g; g.clearRect(0, 0, W, Hh); g.strokeStyle = cv.css('--ink'); g.lineWidth = 2; g.strokeRect(box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0);
+      let top = box.y1; P.forEach(p => { top = Math.min(top, p.y - R); g.beginPath(); g.arc(p.x, p.y, R, 0, 7); g.fillStyle = cv.css('--pri'); g.fill(); });
+      if (state < 2) { g.setLineDash([5, 5]); g.strokeStyle = cv.css('--acc'); g.beginPath(); g.moveTo(box.x0, top); g.lineTo(box.x1, top); g.stroke(); g.setLineDash([]); }
+      const lbl = state === 0 ? 'solid' : state === 1 ? 'liquid' : 'gas';
+      if (lbl !== last) { last = lbl; info.innerHTML = `State: <b>${lbl}</b> · ${state === 0 ? 'particles vibrate about fixed places; warming makes them vibrate more and the lattice spreads slightly' : state === 1 ? 'particles touch but slide past each other; the liquid takes up a little more room than the solid' : 'particles move fast and far apart, filling the whole container'}. Speed ∝ √(absolute temperature).`; }
+    };
+    H.sliders(body, [{ k: 't', label: 'Temperature', min: -60, max: 200, step: 5, v: -20, unit: '°C' }], v => { T = v.t; last = -1; if (H.reduce()) frame(); });
     if (H.reduce()) frame(); else cv.run(frame);
     return { destroy() { cv.destroy(); } };
   }
 };
+
 IX.u9water = {
   title: 'The odd behaviour of water', code: ['C9.2'], activity: ['C9-A3'], assess: ['C9-S2'],
   goal: 'Read the density of water from 0 °C to 10 °C, then cool a lake and watch where the ice forms.',
   notice: 'The density curve peaks at 4 °C. In a cooling lake the 4 °C water sinks, so the coldest water stays at the top and freezes there.',
-  alt: '<p>Density of water (g/cm³): 0 °C 0.99984; 2 °C 0.99994; 4 °C 0.99997 (maximum); 6 °C 0.99994; 8 °C 0.99985; 10 °C 0.99970. Ice at 0 °C: 0.9167. In a lake at an air temperature below 0 °C the surface freezes while the bottom stays at about 4 °C.</p>',
+  alt: '<p>Density of water (g/cm³): 0 °C 0.99984; 2 °C 0.99994; 3 °C 0.99996; 4 °C 0.99997 (maximum); 6 °C 0.99994; 8 °C 0.99985; 10 °C 0.99970. Ice at 0 °C: 0.9167. In a lake at an air temperature below 0 °C the surface freezes while the bottom stays at about 4 °C.</p>',
   init(body) {
-    const D = [[0, 0.99984], [1, 0.9999], [2, 0.99994], [3, 0.99997], [4, 0.99997], [5, 0.99996], [6, 0.99994], [7, 0.9999], [8, 0.99985], [9, 0.99978], [10, 0.9997]];
+    const D = [[0, 0.99984], [1, 0.9999], [2, 0.99994], [3, 0.99996], [4, 0.99997], [5, 0.99996], [6, 0.99994], [7, 0.9999], [8, 0.99985], [9, 0.99978], [10, 0.9997]];
     body.innerHTML = H.lineChart({ series: [{ name: 'Density', pts: D }], x: { label: 'Temperature (°C)', min: 0, max: 10, step: 2 }, y: { label: 'Density (g/cm³)', min: 0.9996, max: 1.0001, step: 0.0001 }, marks: [{ x: 4, label: 'maximum at 4 °C' }], src: 'Standard density of pure water (CRC Handbook)', label: 'Density of water peaks at 4 degrees Celsius' }) + '<div class="sim"></div><p class="info" aria-live="polite"></p>';
     H.sliders(body, [{ k: 'a', label: 'Air temperature above the lake', min: -15, max: 15, v: 10, unit: '°C' }], v => {
       const top = Math.max(0, v.a), layers = []; for (let i = 0; i < 6; i++) { const t = v.a >= 4 ? Math.max(4, v.a - i * (v.a - 4) / 5) : Math.min(4, top + i * (4 - top) / 5); layers.push(t); }
       const ice = v.a < 0 ? Math.min(40, -v.a * 3) : 0;
-      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 220" role="img" aria-label="Lake layers"><path d="M20 40 Q260 230 500 40Z" fill="#9ec5f0"/>${layers.map((t, i) => `<text x="260" y="${70 + i * 22}" text-anchor="middle" font-size="13" fill="#0b2a55">${t.toFixed(1)} °C</text>`).join('')}${ice ? `<rect x="40" y="36" width="440" height="${ice / 3 + 6}" fill="#eef6ff" stroke="#9bb"/><text x="260" y="${32}" text-anchor="middle" font-size="13" fill="var(--ink)">ice ${ice.toFixed(0)} cm</text>` : ''}<text x="500" y="20" text-anchor="end" font-size="13" fill="var(--ink)">air ${v.a} °C</text></svg>`;
+      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 220" role="img" aria-label="Lake layers"><path d="M20 40 Q260 230 500 40Z" fill="#9ec5f0"/>${layers.map((t, i) => `<text x="260" y="${70 + i * 22}" text-anchor="middle" font-size="13" fill="#0b2a55">${t.toFixed(1)} °C</text>`).join('')}${ice ? `<rect x="40" y="36" width="440" height="${ice / 3 + 6}" fill="#eef6ff" stroke="#9bb"/><text x="260" y="${32}" text-anchor="middle" font-size="13" fill="var(--ink)">ice at 0 °C</text>` : ''}<text x="500" y="20" text-anchor="end" font-size="13" fill="var(--ink)">air ${v.a} °C</text></svg>`;
       H.$('.info', body).textContent = v.a < 0 ? 'Ice forms at the top and insulates the water. The bottom stays near 4 °C, where fish survive.' : v.a < 4 ? 'The cold surface water is lighter than 4 °C water, so it stays on top and cools further.' : 'Cooling surface water sinks until the whole lake reaches about 4 °C.';
     });
   }
@@ -3999,7 +4019,7 @@ IX.u10reflect = {
   title: 'Mirror and normal', code: ['C10.1'], activity: ['C10-A1'], assess: ['C10-S1'],
   goal: 'Change the angle of the incoming ray and compare the two angles; then switch to a rough surface.',
   notice: 'On a smooth mirror r always equals i. On a rough surface each small part has its own normal, so parallel rays scatter.',
-  alt: '<p>For any angle of incidence from 0° to 85°, the reflected ray leaves at the same angle on the other side of the normal. On a rough surface parallel rays strike tiny faces at different angles and leave in different directions.</p>',
+  alt: '<p>For any angle of incidence from 0° to 85°, the reflected ray leaves at the same angle on the other side of the normal. On a rough surface parallel rays strike tiny faces tilted at different angles; at each face the law of reflection still holds about that face’s own normal, so the rays leave in different directions.</p>',
   init(body) {
     let rough = false;
     body.innerHTML = `${H.seg('rf', [['s', 'Smooth mirror'], ['r', 'Rough surface']], 's')}<div class="sim"></div>`;
@@ -4008,7 +4028,7 @@ IX.u10reflect = {
       const cx = 260, cy = 230, L = 190, a = ang * Math.PI / 180;
       let s = `<rect x="40" y="${cy}" width="440" height="14" fill="#b9c7d8"/>`;
       if (!rough) { s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="30" stroke="var(--mut)" stroke-dasharray="5 5"/><text x="${cx + 4}" y="28" font-size="12" fill="var(--mut)">normal</text>${H.arrow(cx - L * Math.sin(a), cy - L * Math.cos(a), cx, cy, '#d23b2f', 3)}${H.arrow(cx, cy, cx + L * Math.sin(a), cy - L * Math.cos(a), '#d23b2f', 3)}<text x="${cx - 70}" y="${cy - 40}" font-size="14" fill="var(--ink)">i = ${ang}°</text><text x="${cx + 30}" y="${cy - 40}" font-size="14" fill="var(--ink)">r = ${ang}°</text>`; }
-      else { for (let k = -2; k <= 2; k++) { const x0 = cx + k * 40, tilt = [18, -25, 8, -14, 30][k + 2] * Math.PI / 180, na = a - 2 * tilt; s += `${H.arrow(x0 - L * Math.sin(a), cy - L * Math.cos(a), x0, cy, '#d23b2f', 2)}${H.arrow(x0, cy, x0 + 150 * Math.sin(na), cy - 150 * Math.cos(na), '#d23b2f', 2)}`; } s += `<path d="M40 ${cy} l20 -6 20 8 20 -5 20 7 20 -8 20 6 20 -7 20 8 20 -6 20 7 20 -8 20 6 20 -7 20 8 20 -6 20 7 20 -8 20 6 20 -7 20 8 20 -6" fill="none" stroke="#7d8da3" stroke-width="3"/>`; }
+      else { for (let k = -2; k <= 2; k++) { const x0 = cx + k * 40, tilt = [18, -25, 8, -14, 30][k + 2] * Math.PI / 180, na = a + 2 * tilt; s += `<line x1="${x0 - 22 * Math.cos(tilt)}" y1="${cy - 22 * Math.sin(tilt)}" x2="${x0 + 22 * Math.cos(tilt)}" y2="${cy + 22 * Math.sin(tilt)}" stroke="#7d8da3" stroke-width="4"/><line x1="${x0}" y1="${cy}" x2="${x0 + 40 * Math.sin(tilt)}" y2="${cy - 40 * Math.cos(tilt)}" stroke="var(--mut)" stroke-dasharray="3 3"/>${H.arrow(x0 - L * Math.sin(a), cy - L * Math.cos(a), x0, cy, '#d23b2f', 2)}${Math.abs(na) < Math.PI / 2 ? H.arrow(x0, cy, x0 + 150 * Math.sin(na), cy - 150 * Math.cos(na), '#d23b2f', 2) : ''}`; } s += `<text x="40" y="24" font-size="12" fill="var(--mut)">Each tiny face has its own normal (dashed); at each face r = i.</text>`; }
       H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 260" role="img" aria-label="${rough ? 'Diffuse' : 'Regular'} reflection at ${ang} degrees">${s}</svg>`;
     };
     H.sliders(body, [{ k: 'i', label: 'Angle of incidence', min: 0, max: 80, step: 5, v: 40, unit: '°' }], v => { ang = v.i; draw(); });
@@ -4019,7 +4039,7 @@ IX.u10tir = {
   title: 'Semicircular block: find the critical angle', code: ['C10.2'], activity: ['C10-A2'], assess: ['C10-S1'],
   goal: 'Increase the angle of incidence inside the block until the refracted ray disappears. Try glass, water and diamond.',
   notice: 'The refracted ray bends away from the normal and fades as the reflected ray brightens. Beyond the critical angle, all the light reflects.',
-  alt: '<p>For glass (n = 1.50): at i = 30° the ray leaves at 48.6°; at 41.8° it leaves at 90° (critical angle); above 41.8° total internal reflection. Water: C = 48.8°. Diamond: C = 24.4°.</p>',
+  alt: '<p>For glass (n = 1.50): at i = 30° the ray leaves at 48.6°; at 41.8° it leaves at 90° (critical angle); above 41.8° total internal reflection. Water: C = 48.8°. Diamond: C = 24.4°. The share of light reflected is found from the Fresnel equations, as in the PhET Bending Light simulation: about 4% at small angles, rising steeply just below C.</p>',
   init(body) {
     const M = { g: ['Glass', 1.5], w: ['Water', 1.33], d: ['Diamond', 2.42] }; let m = 'g', i = 30;
     body.innerHTML = `${H.seg('tm', Object.keys(M).map(k => [k, M[k][0]]), 'g')}<div class="sim"></div><div class="readout" aria-live="polite"></div>`;
@@ -4027,27 +4047,27 @@ IX.u10tir = {
       const n = M[m][1], C = Math.asin(1 / n) * 180 / Math.PI, a = i * Math.PI / 180, cx = 260, cy = 140, R = 120, s = n * Math.sin(a), tir = s >= 1;
       const inx = cx - R * Math.sin(a), iny = cy + R * Math.cos(a);
       let rays = `<line x1="${inx - 40 * Math.sin(a)}" y1="${iny + 40 * Math.cos(a)}" x2="${cx}" y2="${cy}" stroke="#d23b2f" stroke-width="3"/>`;
-      const refl = tir ? 1 : Math.min(1, 0.04 + Math.pow(i / C, 6) * 0.9);
-      rays += `<line x1="${cx}" y1="${cy}" x2="${cx + (R + 40) * Math.sin(a)}" y2="${cy + (R + 40) * Math.cos(a)}" stroke="#d23b2f" stroke-width="3" opacity="${refl.toFixed(2)}"/>`;
-      if (!tir) { const r = Math.asin(s); rays += `<line x1="${cx}" y1="${cy}" x2="${cx + 200 * Math.sin(r)}" y2="${cy - 200 * Math.cos(r)}" stroke="#d23b2f" stroke-width="3" opacity="${(1 - refl * 0.9).toFixed(2)}"/>`; }
+      let refl = 1; if (!tir) { const ct = Math.cos(a), cr = Math.sqrt(1 - s * s), rs = (n * ct - cr) / (n * ct + cr), rp = (ct - n * cr) / (ct + n * cr); refl = (rs * rs + rp * rp) / 2; }
+      rays += `<line x1="${cx}" y1="${cy}" x2="${cx + (R + 40) * Math.sin(a)}" y2="${cy + (R + 40) * Math.cos(a)}" stroke="#d23b2f" stroke-width="3" opacity="${Math.max(0.12, refl).toFixed(2)}"/>`;
+      if (!tir) { const r = Math.asin(s); rays += `<line x1="${cx}" y1="${cy}" x2="${cx + 200 * Math.sin(r)}" y2="${cy - 200 * Math.cos(r)}" stroke="#d23b2f" stroke-width="3" opacity="${Math.max(0.12, 1 - refl).toFixed(2)}"/>`; }
       H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 280" role="img" aria-label="Light in a semicircular ${M[m][0].toLowerCase()} block at ${i} degrees"><path d="M${cx - R} ${cy} A${R} ${R} 0 0 0 ${cx + R} ${cy} Z" fill="${m === 'w' ? '#cfe2ff' : m === 'd' ? '#eef4ff' : '#dfeee6'}" stroke="var(--ink)"/><line x1="${cx}" y1="10" x2="${cx}" y2="270" stroke="var(--mut)" stroke-dasharray="5 5"/><text x="${cx + 6}" y="22" font-size="12" fill="var(--mut)">normal</text><text x="40" y="30" font-size="13" fill="var(--ink)">air</text><text x="40" y="${cy + 30}" font-size="13" fill="var(--ink)">${M[m][0]}</text>${rays}</svg>`;
-      H.$('.readout', body).innerHTML = `i = <b>${i}°</b> · critical angle C = <b>${C.toFixed(1)}°</b> · ${tir ? '<b>Total internal reflection</b>' : `refracted at <b>${(Math.asin(s) * 180 / Math.PI).toFixed(1)}°</b>`}`;
+      H.$('.readout', body).innerHTML = `i = <b>${i}°</b> · critical angle C = <b>${C.toFixed(1)}°</b> · ${tir ? '<b>Total internal reflection</b>: 100% reflected' : `refracted at <b>${(Math.asin(s) * 180 / Math.PI).toFixed(1)}°</b> · reflected <b>${(refl * 100).toFixed(0)}%</b>, refracted <b>${(100 - refl * 100).toFixed(0)}%</b>`}`;
     };
     H.sliders(body, [{ k: 'i', label: 'Angle of incidence in the block', min: 0, max: 80, v: 30, unit: '°' }], v => { i = v.i; draw(); });
     H.segWire(body, 'tm', v => { m = v; draw(); });
   }
 };
 IX.u10fibre = {
-  title: 'Light in a bending fibre', code: ['C10.2'], activity: ['C10-A3'], assess: ['C10-S2'],
+  title: 'Light trapped in an optical fibre', code: ['C10.2'], activity: ['C10-A3'], assess: ['C10-S2'],
   goal: 'Change the entry angle and see whether the light stays trapped in the core.',
   notice: 'Light stays inside as long as it meets the core–cladding boundary at more than the critical angle. Too steep an entry and it leaks out.',
-  alt: '<p>Core n = 1.48, cladding n = 1.46: critical angle 80.6°. Rays entering within about 14° of the axis stay inside by total internal reflection; steeper rays partly escape at each bounce.</p>',
+  alt: '<p>Core n = 1.48, cladding n = 1.46: critical angle 80.6°. Inside the core, rays within 9.4° of the axis meet the boundary at more than 80.6° and stay inside by total internal reflection; this matches rays entering from air within about 14° of the axis. Steeper rays partly escape into the cladding at each bounce.</p>',
   init(body) {
     const n1 = 1.48, n2 = 1.46, C = Math.asin(n2 / n1) * 180 / Math.PI;
     body.innerHTML = '<div class="sim"></div><div class="readout" aria-live="polite"></div>';
     H.sliders(body, [{ k: 'a', label: 'Ray angle to the fibre axis inside the core', min: 2, max: 20, v: 6, unit: '°' }], v => {
       const inc = 90 - v.a, ok = inc > C, t = Math.tan(v.a * Math.PI / 180); let x = 20, y = 130, dir = -1, pts = `M${x} ${y}`, leak = '', k = 0;
-      while (x < 500 && k < 60) { const nx = x + 50 / t; const cx = Math.min(500, nx); y = 130 + dir * 25 * (cx - x) / (50 / t) + (y - 130); x = cx; pts += ` L${x.toFixed(1)} ${y.toFixed(1)}`; if (!ok && x < 500) { leak += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + 30).toFixed(1)}" y2="${(y + dir * 40).toFixed(1)}" stroke="#d23b2f" stroke-width="2" opacity=".6"/>`; } dir *= -1; k++; }
+      while (x < 500 && k < 60) { const nx = x + 50 / t; const cx = Math.min(500, nx); y = 130 + dir * 25 * (cx - x) / (50 / t) + (y - 130); x = cx; pts += ` L${x.toFixed(1)} ${y.toFixed(1)}`; if (!ok && x < 500) { const rr = Math.asin(Math.min(1, n1 / n2 * Math.sin(inc * Math.PI / 180))), L = 40; leak += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + L * Math.sin(rr)).toFixed(1)}" y2="${(y + dir * L * Math.cos(rr)).toFixed(1)}" stroke="#d23b2f" stroke-width="2" opacity=".6"/>`; } dir *= -1; k++; }
       H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 260" role="img" aria-label="Optical fibre with ray at ${v.a} degrees"><rect x="10" y="85" width="500" height="90" fill="#e6eef8"/><rect x="10" y="105" width="500" height="50" fill="#cfe2ff"/><text x="14" y="98" font-size="12" fill="var(--mut)">cladding n = 1.46</text><text x="14" y="148" font-size="12" fill="var(--mut)">core n = 1.48</text><path d="${pts}" fill="none" stroke="#d23b2f" stroke-width="2.5" opacity="${ok ? 1 : 0.55}"/>${leak}</svg>`;
       H.$('.readout', body).innerHTML = `Angle at the boundary: <b>${inc.toFixed(1)}°</b> · critical angle <b>${C.toFixed(1)}°</b> · ${ok ? '<b>trapped by total internal reflection</b>' : '<b>leaks out at each bounce</b>'}`;
     });
@@ -4055,30 +4075,48 @@ IX.u10fibre = {
 };
 IX.u10prism = {
   title: 'Prism: splitting white light', code: ['C10.3'], activity: ['C10-A4'], assess: ['C10-S3'],
-  goal: 'Shine white light into a dense glass prism and change the angle of incidence.',
-  notice: 'Each colour has its own refractive index, so each leaves at its own angle. Violet always bends most.',
-  alt: '<p>Dense flint glass, 60° prism: refractive index red 1.613, orange 1.617, yellow 1.620, green 1.626, blue 1.633, indigo 1.640, violet 1.650. At 50° incidence, red is deviated about 50.8° and violet about 54.2°.</p>',
+  goal: 'Shine a narrow beam of white light into a 60° flint-glass prism and change the angle of incidence.',
+  notice: 'Each colour has its own refractive index, so each bends by its own amount at both faces. Violet bends most and red least.',
+  alt: '<p>60° prism of F2 flint glass. Refractive indices from the glass maker’s dispersion formula: red (650 nm) 1.615, orange (600 nm) 1.619, yellow (580 nm) 1.621, green (530 nm) 1.626, blue (470 nm) 1.635, indigo (440 nm) 1.641, violet (410 nm) 1.649. Each ray is traced with Snell’s law at both faces, as in the PhET Bending Light prism. At 50° incidence red is deviated about 48.1° and violet about 51.8°. Below about 39° incidence violet light is totally reflected at the second face, and below about 37° red light is too.</p>',
   init(body) {
-    const Cc = [['Red', 1.613, '#e53935'], ['Orange', 1.617, '#fb8c00'], ['Yellow', 1.62, '#fdd835'], ['Green', 1.626, '#43a047'], ['Blue', 1.633, '#1e88e5'], ['Indigo', 1.64, '#3949ab'], ['Violet', 1.65, '#8e24aa']];
-    body.innerHTML = '<div class="sim"></div><div class="readout" aria-live="polite"></div>';
-    H.sliders(body, [{ k: 'i', label: 'Angle of incidence', min: 40, max: 75, v: 50, unit: '°' }], v => {
-      const A = 60 * Math.PI / 180, P = [[260, 40], [170, 196], [350, 196]], ex = (P[0][0] + P[1][0]) / 2, ey = (P[0][1] + P[1][1]) / 2;
-      const n1 = [Math.cos(-150 * Math.PI / 180), Math.sin(-150 * Math.PI / 180)];
-      const inDir = 30 * Math.PI / 180 - (v.i * Math.PI / 180); // incoming ray direction relative to x-axis
-      const sx = ex - 220 * Math.cos(inDir + 0), sy = ey - 220 * Math.sin(inDir);
-      let s = `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="#e8f2ff" stroke="var(--ink)" stroke-width="2"/><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex}" y2="${ey}" stroke="#fff" stroke-width="5"/><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex}" y2="${ey}" stroke="#999" stroke-width="2"/>`;
-      const dev = [];
-      Cc.forEach(c => { const i1 = v.i * Math.PI / 180, r1 = Math.asin(Math.sin(i1) / c[1]), r2 = A - r1, s2 = c[1] * Math.sin(r2); if (s2 >= 1) { dev.push(null); return; } const e2 = Math.asin(s2), D = i1 + e2 - A; dev.push(D * 180 / Math.PI); const fx = 300, fy = 118, ang = inDir + D; s += `<line x1="${ex}" y1="${ey}" x2="${fx}" y2="${fy}" stroke="${c[2]}" stroke-width="1.5" opacity=".8"/><line x1="${fx}" y1="${fy}" x2="${(fx + 240 * Math.cos(ang)).toFixed(1)}" y2="${(fy + 240 * Math.sin(ang)).toFixed(1)}" stroke="${c[2]}" stroke-width="3"/>`; });
-      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 280" role="img" aria-label="White light dispersed by a prism into seven colours"><rect width="520" height="280" fill="#151a24" rx="12"/>${s}</svg>`;
-      H.$('.readout', body).innerHTML = dev[0] == null ? 'At this angle the light is totally reflected inside the prism.' : `Deviation: red <b>${dev[0].toFixed(1)}°</b>, violet <b>${dev[6].toFixed(1)}°</b>. Spread between them: <b>${(dev[6] - dev[0]).toFixed(1)}°</b>.`;
-    });
+    const sell = lam => { const l2 = lam * lam, B = [1.34533359, 0.209073176, 0.937357162], C = [0.00997743871, 0.0470450767, 111.886764]; return Math.sqrt(1 + B.reduce((t, b, k) => t + b * l2 / (l2 - C[k]), 0)); };
+    const Cc = [['Red', 0.65, '#e53935'], ['Orange', 0.60, '#fb8c00'], ['Yellow', 0.58, '#fdd835'], ['Green', 0.53, '#43a047'], ['Blue', 0.47, '#1e88e5'], ['Indigo', 0.44, '#5c6bc0'], ['Violet', 0.41, '#ab47bc']].map(c => [c[0], sell(c[1]), c[2], c[1]]);
+    const P = [[260, 50], [160, 223.2], [360, 223.2]];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], dot = (a, b) => a[0] * b[0] + a[1] * b[1], nrm = a => { const l = Math.hypot(a[0], a[1]); return [a[0] / l, a[1] / l]; };
+    const cen = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+    const faces = [[P[1], P[0]], [P[0], P[2]], [P[2], P[1]]].map(([a, b]) => { const d = nrm(sub(b, a)); let n = [d[1], -d[0]]; if (dot(n, sub(a, cen)) < 0) n = [-n[0], -n[1]]; return { a, b, out: n }; });
+    const refract = (d, n, n1, n2) => { const ci = -dot(n, d), eta = n1 / n2, k = 1 - eta * eta * (1 - ci * ci); if (k < 0) return null; const ct = Math.sqrt(k); return nrm([eta * d[0] + (eta * ci - ct) * n[0], eta * d[1] + (eta * ci - ct) * n[1]]); };
+    const hit = (o, d, f) => { const e = sub(f.b, f.a), den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) return null; const w = sub(f.a, o), t = (w[0] * e[1] - w[1] * e[0]) / den, u = (w[0] * d[1] - w[1] * d[0]) / den; return t > 1e-6 && u >= 0 && u <= 1 ? [o[0] + d[0] * t, o[1] + d[1] * t] : null; };
+    const deg = r => r * 180 / Math.PI;
+    let ex = 1, cur = { i: 50 };
+    body.innerHTML = `${H.seg('pex', [['1', 'Real glass'], ['6', 'Spread exaggerated × 6']], '1')}<div class="sim"></div><div class="readout" aria-live="polite"></div>`;
+    const draw = v => {
+      const L = faces[0], E = [(L.a[0] + L.b[0]) / 2, (L.a[1] + L.b[1]) / 2], nin = [-L.out[0], -L.out[1]], base = Math.atan2(nin[1], nin[0]), th = base - v.i * Math.PI / 180, d0 = [Math.cos(th), Math.sin(th)], S = [E[0] - 230 * d0[0], E[1] - 230 * d0[1]];
+      let s = `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="rgba(200,225,255,.18)" stroke="#cfe2ff" stroke-width="2"/><line x1="${(E[0] - 40 * L.out[0]).toFixed(1)}" y1="${(E[1] - 40 * L.out[1]).toFixed(1)}" x2="${(E[0] + 40 * L.out[0]).toFixed(1)}" y2="${(E[1] + 40 * L.out[1]).toFixed(1)}" stroke="#8899aa" stroke-dasharray="4 4"/><line x1="${S[0].toFixed(1)}" y1="${S[1].toFixed(1)}" x2="${E[0].toFixed(1)}" y2="${E[1].toFixed(1)}" stroke="#fff" stroke-width="3"/>`;
+      const res = [];
+      const nY = Cc[2][1]; Cc.forEach(c => {
+        const nc = nY + (c[1] - nY) * ex, d1 = refract(d0, L.out, 1, nc); let Q = null, fq = null; for (const f of faces.slice(1)) { const q = hit(E, d1, f); if (q) { Q = q; fq = f; break; } }
+        s += `<line x1="${E[0].toFixed(1)}" y1="${E[1].toFixed(1)}" x2="${Q[0].toFixed(1)}" y2="${Q[1].toFixed(1)}" stroke="${c[2]}" stroke-width="1.4" opacity=".85"/>`;
+        const d2 = refract(d1, fq.out.map(x => -x), nc, 1);
+        if (!d2) { const r = nrm([d1[0] - 2 * dot(d1, fq.out) * fq.out[0], d1[1] - 2 * dot(d1, fq.out) * fq.out[1]]); s += `<line x1="${Q[0].toFixed(1)}" y1="${Q[1].toFixed(1)}" x2="${(Q[0] + 40 * r[0]).toFixed(1)}" y2="${(Q[1] + 40 * r[1]).toFixed(1)}" stroke="${c[2]}" stroke-width="1.4" stroke-dasharray="3 3"/>`; res.push(null); return; }
+        s += `<line x1="${Q[0].toFixed(1)}" y1="${Q[1].toFixed(1)}" x2="${(Q[0] + 260 * d2[0]).toFixed(1)}" y2="${(Q[1] + 260 * d2[1]).toFixed(1)}" stroke="${c[2]}" stroke-width="3"/>`;
+        res.push(deg(Math.acos(Math.max(-1, Math.min(1, dot(d0, d2))))));
+      });
+      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 280" role="img" aria-label="White light refracted by a prism into colours"><rect width="520" height="280" fill="#151a24" rx="12"/>${s}<text x="14" y="268" font-size="12" fill="#cfd8ea">F2 flint glass, 60° prism · dashed: normal</text></svg>`;
+      const r0 = res[0], r6 = res[6];
+      H.$('.readout', body).innerHTML = r0 == null ? 'At this angle every colour is totally reflected at the second face.' : r6 == null ? `Deviation of red: <b>${r0.toFixed(1)}°</b>. Violet (and perhaps other colours) is totally reflected inside at the second face.` : `Deviation: red <b>${r0.toFixed(1)}°</b> (n = ${Cc[0][1].toFixed(3)}), violet <b>${r6.toFixed(1)}°</b> (n = ${Cc[6][1].toFixed(3)}). Spread between them: <b>${(r6 - r0).toFixed(1)}°</b>.`;
+      if (ex > 1) H.$('.readout', body).innerHTML += ' <b>Spread exaggerated × 6</b> to make the colours easier to see; the deviations above are for this exaggerated glass; the n values are those of real F2 glass.';
+    };
+    H.sliders(body, [{ k: 'i', label: 'Angle of incidence', min: 20, max: 80, v: 50, unit: '°' }], v => { cur = v; draw(v); });
+    H.segWire(body, 'pex', v => { ex = +v; draw(cur); });
   }
 };
+
 IX.u10lens = {
   title: 'Ray-diagram simulator', code: ['C10.4'], activity: ['C10-A5', 'C10-A6'], assess: ['C10-S4'],
   goal: 'Choose a convex or concave lens, move the object, and watch the rays and image. Read the image’s position and nature.',
   notice: 'For a convex lens the image flips from real and inverted to virtual and upright as the object crosses F. A concave lens always gives a small, upright, virtual image.',
-  alt: '<p>Using 1/f = 1/u + 1/v. Convex f = 10 cm: u = 30 → v = 15, real, inverted, ×0.5; u = 20 → v = 20, same size; u = 15 → v = 30, ×2; u = 10 → image at infinity; u = 5 → v = −10, virtual, upright, ×2. Concave f = −10 cm: u = 30 → v = −7.5, virtual, upright, ×0.25.</p>',
+  alt: '<p>Using 1/f = 1/u + 1/v. Convex f = 10 cm: u = 30 → v = 15, real, inverted, ×0.5; u = 20 → v = 20, same size; u = 15 → v = 30, ×2; u = 10 → image at infinity; u = 5 → v = −10, virtual, upright, ×2. Concave f = −10 cm: u = 30 → v = −7.5, virtual, upright, ×0.25. Three principal rays are drawn, as in the PhET Geometric Optics simulation: parallel to the axis then through (or away from) F; through the optical centre undeviated; and through (or towards) F then parallel.</p>',
   init(body) {
     let type = 'cx';
     body.innerHTML = `${H.seg('lt', [['cx', 'Convex lens'], ['cc', 'Concave lens']], 'cx')}<div class="sim"></div><div class="sl-h"></div><div class="readout" aria-live="polite"></div>`;
@@ -4093,6 +4131,7 @@ IX.u10lens = {
       if (inf) { const e = ext(X, yo, X + f * S, Y, 400); r += clipLine(X, yo, e[0], e[1]); const e2 = ext(xo, yo, X, Y, 600); r += clipLine(xo, yo, e2[0], e2[1], false, '#2f6fd0'); }
       else if (real) { const e = ext(X, yo, xi, yi, 600); r += clipLine(X, yo, e[0], e[1]); const e2 = ext(xo, yo, xi, yi, 900); r += clipLine(xo, yo, e2[0], e2[1], false, '#2f6fd0'); }
       else { const e = ext(xi, yi, X, yo, 900); r += clipLine(X, yo, e[0], e[1]) + clipLine(xi, yi, X, yo, true); const e2 = ext(xo, yo, X, Y, 600); r += clipLine(xo, yo, e2[0], e2[1], false, '#2f6fd0') + clipLine(xi, yi, xo, yo, true, '#2f6fd0'); }
+      if (!inf && Math.abs(yi - Y) < 600) { r += clipLine(xo, yo, X, yi, false, '#1f8a5b') + clipLine(X, yi, W, yi, false, '#1f8a5b'); if (!real) r += clipLine(xi, yi, X, yi, true, '#1f8a5b'); }
       const lens = type === 'cx' ? `<path d="M${X} ${Y - 95} Q${X + 22} ${Y} ${X} ${Y + 95} Q${X - 22} ${Y} ${X} ${Y - 95}Z" fill="#cfe2ff" stroke="#2f6fd0"/>` : `<path d="M${X - 14} ${Y - 95} H${X + 14} Q${X + 2} ${Y} ${X + 14} ${Y + 95} H${X - 14} Q${X - 2} ${Y} ${X - 14} ${Y - 95}Z" fill="#cfe2ff" stroke="#2f6fd0"/>`;
       const mk = (x, t) => x > 0 && x < W ? `<circle cx="${x}" cy="${Y}" r="3" fill="var(--ink)"/><text x="${x}" y="${Y + 18}" text-anchor="middle" font-size="12" fill="var(--ink)">${t}</text>` : '';
       const img = !inf && xi > -50 && xi < W + 50 && Math.abs(yi - Y) < 400 ? H.arrow(xi, Y, xi, yi, real ? 'var(--acc)' : 'var(--acc)', 3).replace(/stroke-width="3"/, `stroke-width="3"${real ? '' : ' stroke-dasharray="4 4"'}`) : '';
@@ -4122,11 +4161,11 @@ IX.u10eye = {
   title: 'Accommodation: focusing near and far', code: ['C10.6'], activity: ['C10-A8'], assess: ['C10-S6'],
   goal: 'Move the object nearer and watch the ciliary muscles and lens change to keep the image on the retina.',
   notice: 'For far objects the lens is thin; for near objects it bulges. Below about 25 cm even a young eye cannot bulge enough.',
-  alt: '<p>Object at 6 m or farther: ciliary muscles relaxed, lens thin, power about 60 D in total for the eye. Object at 25 cm: muscles contracted, lens fatter, total power about 64 D. Closer than about 25 cm (near point) the image falls behind the retina and looks blurred.</p>',
+  alt: '<p>Object at 6 m or farther: ciliary muscles relaxed, lens thin, power about 60 D in total for the eye. Object at 25 cm: muscles contracted, lens fatter, total power about 64 D. Closer than about 25 cm (near point) the image falls behind the retina and looks blurred. Model: reduced eye with the image distance fixed at 1.67 cm and up to 4 D of accommodation.</p>',
   init(body) {
     body.innerHTML = '<div class="sim"></div><div class="readout" aria-live="polite"></div>';
     H.sliders(body, [{ k: 'd', label: 'Object distance', min: 10, max: 600, step: 5, v: 600, unit: 'cm' }], v => {
-      const d = v.d, need = 100 / 2.2 + 100 / d, have = Math.min(need, 100 / 2.2 + 4), fat = (have - 45.45) / 4, blur = need > have + 0.1, LX = 150, RX = 370, focusX = blur ? RX + (need - have) * 18 : RX;
+      const d = v.d, base = 100 / 1.667, need = base + 100 / d, have = Math.min(need, base + 4), fat = (have - base) / 4, blur = need > have + 0.1, LX = 150, RX = 370, focusX = blur ? RX + (need - have) * 18 : RX;
       const objX = Math.max(10, LX - Math.min(130, d / 600 * 130));
       let rays = ''; [-36, 36].forEach(dy => { const sx = d >= 600 ? 10 : objX; const sy = d >= 600 ? 130 + dy : 130; rays += `<line x1="${sx}" y1="${sy}" x2="${LX}" y2="${130 + dy}" stroke="#d23b2f" stroke-width="2"/><line x1="${LX}" y1="${130 + dy}" x2="${focusX}" y2="130" stroke="#d23b2f" stroke-width="2"/>`; });
       H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 260" role="img" aria-label="Eye focusing an object at ${d} centimetres"><ellipse cx="260" cy="130" rx="120" ry="105" fill="#fff8f3" stroke="var(--ink)" stroke-width="2"/><path d="M${RX - 8} 50 A120 105 0 0 1 ${RX - 8} 210" fill="none" stroke="#c23b3b" stroke-width="6"/><text x="${RX + 10}" y="64" font-size="12" fill="var(--ink)">retina</text><ellipse cx="${LX}" cy="130" rx="${8 + fat * 10}" ry="40" fill="#cfe2ff" stroke="#2f6fd0"/><text x="${LX}" y="186" text-anchor="middle" font-size="12" fill="var(--ink)">lens</text><path d="M${LX} 88 L${LX - 20} 50 M${LX} 172 L${LX - 20} 210" stroke="${fat > 0.5 ? 'var(--acc)' : 'var(--mut)'}" stroke-width="4"/><text x="${LX - 70}" y="44" font-size="12" fill="var(--ink)">ciliary muscle ${fat > 0.5 ? 'contracted' : 'relaxed'}</text>${d < 600 ? H.arrow(objX, 130, objX, 100, 'var(--ink)', 3) : ''}${rays}${blur ? `<circle cx="${RX - 6}" cy="130" r="${Math.min(20, (focusX - RX) / 3)}" fill="#d23b2f" opacity=".3"/>` : ''}</svg>`;
@@ -4138,15 +4177,15 @@ IX.u10defects = {
   title: 'Short and long sight: see and correct', code: ['C10.6'], activity: ['C10-A8'], assess: ['C10-S6'],
   goal: 'Choose an eye and a distance, then add the correcting lens.',
   notice: 'A myopic eye focuses far objects too soon; a concave lens spreads the rays a little first. A hypermetropic eye focuses near objects too late; a convex lens helps it converge.',
-  alt: '<p>Myopia, far object: image in front of the retina, blurred; with a concave lens, sharp. Hypermetropia, near object: image behind the retina, blurred; with a convex lens, sharp. Normal eye: sharp at both distances.</p>',
+  alt: '<p>Myopia, far object: image in front of the retina, blurred; with a concave lens, sharp. Myopia, near object: sharp without glasses. Hypermetropia, near object: image behind the retina, blurred; with a convex lens, sharp. Hypermetropia, far object: sharp, because the eye can still accommodate. Normal eye: sharp at both distances.</p>',
   init(body) {
     let eye = 'my', dist = 'far', fix = false;
     body.innerHTML = `${H.seg('ey', [['n', 'Normal eye'], ['my', 'Myopic eye'], ['hy', 'Hypermetropic eye']], eye)} ${H.seg('ds', [['far', 'Far object'], ['near', 'Near object (25 cm)']], dist)}<div class="ctl"><button type="button" class="btn" data-fix aria-pressed="false">Add correcting lens</button></div><div class="sim"></div><p class="info" aria-live="polite"></p>`;
     const draw = () => {
-      const LX = 170, RX = eye === 'my' ? 400 : eye === 'hy' ? 340 : 370; let fx = eye === 'my' ? (dist === 'far' ? 355 : 385) : eye === 'hy' ? (dist === 'near' ? 380 : 340) : 370;
+      const LX = 170, RX = eye === 'my' ? 400 : eye === 'hy' ? 340 : 370; let fx = eye === 'my' ? (dist === 'far' ? 355 : 400) : eye === 'hy' ? (dist === 'near' ? 380 : 340) : 370;
       const bad = Math.abs(fx - RX) > 8; if (fix && bad) fx = RX;
       const L = fix && eye !== 'n' ? (eye === 'my' ? `<path d="M80 80 H100 Q92 130 100 180 H80 Q88 130 80 80Z" fill="#e3f0ff" stroke="#2f6fd0"/>` : `<path d="M90 80 Q104 130 90 180 Q76 130 90 80Z" fill="#e3f0ff" stroke="#2f6fd0"/>`) : '';
-      let rays = ''; [-40, 40].forEach(dy => { const sx = dist === 'far' ? 10 : 30, sy = dist === 'far' ? 130 + dy : 130; rays += `<line x1="${sx}" y1="${sy}" x2="${LX}" y2="${130 + dy}" stroke="#d23b2f" stroke-width="2"/><line x1="${LX}" y1="${130 + dy}" x2="${fx + (fx - LX) * 0.25}" y2="${130 - dy * 0.25}" stroke="#d23b2f" stroke-width="2"/>`; });
+      const corr = fix && eye !== 'n' && bad; let rays = ''; [-40, 40].forEach(dy => { const sx = dist === 'far' ? 10 : 30, h1 = eye === 'my' ? dy * 0.8 : dy * 0.6, sy = dist === 'far' ? 130 + (corr ? h1 : dy) : 130; rays += corr ? `<line x1="${sx}" y1="${sy}" x2="90" y2="${130 + h1}" stroke="#d23b2f" stroke-width="2"/><line x1="90" y1="${130 + h1}" x2="${LX}" y2="${130 + dy}" stroke="#d23b2f" stroke-width="2"/>` : `<line x1="${sx}" y1="${sy}" x2="${LX}" y2="${130 + dy}" stroke="#d23b2f" stroke-width="2"/>`; rays += `<line x1="${LX}" y1="${130 + dy}" x2="${fx + (fx - LX) * 0.25}" y2="${130 - dy * 0.25}" stroke="#d23b2f" stroke-width="2"/>`; });
       H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 260" role="img" aria-label="Eye diagram"><ellipse cx="${(LX + RX) / 2 + 10}" cy="130" rx="${(RX - LX) / 2 + 20}" ry="100" fill="#fff8f3" stroke="var(--ink)" stroke-width="2"/><line x1="${RX}" y1="70" x2="${RX}" y2="190" stroke="#c23b3b" stroke-width="5"/><ellipse cx="${LX}" cy="130" rx="12" ry="44" fill="#cfe2ff" stroke="#2f6fd0"/>${L}${rays}<circle cx="${fx}" cy="130" r="4" fill="var(--acc)"/>${dist === 'near' ? H.arrow(30, 130, 30, 100, 'var(--ink)', 3) : ''}</svg>`;
       const ok = !bad || fix;
       H.$('.info', body).innerHTML = ok ? (bad ? `Corrected with a <b>${eye === 'my' ? 'concave' : 'convex'} lens</b>: the image now falls on the retina.` : 'The image falls on the retina: <b>clear vision</b>.') : `<b>Blurred</b>: the image forms ${fx < RX ? 'in front of' : 'behind'} the retina because the eyeball is ${eye === 'my' ? 'too long or the lens too strong' : 'too short or the lens too weak'}.`;
@@ -4323,9 +4362,9 @@ IX.u11field = {
     const needle = (x, y, ang) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang * 180 / Math.PI).toFixed(1)})"><circle r="11" fill="var(--bg)" stroke="var(--mut)"/><path d="M-8 0 L0 -3 L8 0 L0 3Z" fill="#d23b2f"/><path d="M-8 0 L0 -3 L0 3Z" fill="#2f6fd0"/></g>`;
     const draw = () => {
       let s = '';
-      if (shape === 'wire') { const cx = 260, cy = 130; [40, 75, 110].forEach(r => { s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--pri)" stroke-width="${2.5 - r / 80}"/>`; s += H.arrow(cx + r, cy + (dir > 0 ? 6 : -6), cx + r, cy + (dir > 0 ? -6 : 6), 'var(--pri)', 2); }); s += `<circle cx="${cx}" cy="${cy}" r="14" fill="#b87333" stroke="var(--ink)"/>${dir > 0 ? `<circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>` : `<path d="M${cx - 7} ${cy - 7}L${cx + 7} ${cy + 7}M${cx + 7} ${cy - 7}L${cx - 7} ${cy + 7}" stroke="var(--ink)" stroke-width="3"/>`}`; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = cx + 92 * Math.cos(a), y = cy + 92 * Math.sin(a); s += needle(x, y, a + dir * -Math.PI / 2 + Math.PI); }
+      if (shape === 'wire') { const cx = 260, cy = 130; [40, 75, 110].forEach(r => { s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--pri)" stroke-width="${2.5 - r / 80}"/>`; s += H.arrow(cx + r, cy + (dir > 0 ? 6 : -6), cx + r, cy + (dir > 0 ? -6 : 6), 'var(--pri)', 2); }); s += `<circle cx="${cx}" cy="${cy}" r="14" fill="#b87333" stroke="var(--ink)"/>${dir > 0 ? `<circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>` : `<path d="M${cx - 7} ${cy - 7}L${cx + 7} ${cy + 7}M${cx + 7} ${cy - 7}L${cx - 7} ${cy + 7}" stroke="var(--ink)" stroke-width="3"/>`}`; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = cx + 92 * Math.cos(a), y = cy + 92 * Math.sin(a); s += needle(x, y, a - dir * Math.PI / 2); }
         H.$('.info', body).innerHTML = `Current ${dir > 0 ? '<b>out of</b> the page (dot)' : '<b>into</b> the page (cross)'}: field lines go <b>${dir > 0 ? 'anticlockwise' : 'clockwise'}</b>, as the right-hand grip rule predicts.`; }
-      else { const N = dir > 0 ? 'right' : 'left'; for (let i = 0; i < 9; i++) s += `<ellipse cx="${160 + i * 25}" cy="130" rx="10" ry="40" fill="none" stroke="#b87333" stroke-width="4"/>`; [[-55, 1], [55, 1], [-90, 1.6], [90, 1.6]].forEach(([dy, k]) => { s += `<path d="M150 ${130 + dy / 3} C ${110 - k * 40} ${130 + dy * 1.2}, ${410 + k * 40} ${130 + dy * 1.2}, 370 ${130 + dy / 3}" fill="none" stroke="var(--pri)" stroke-width="2"/>`; }); s += `<line x1="150" y1="130" x2="370" y2="130" stroke="var(--pri)" stroke-width="2"/>${dir > 0 ? H.arrow(240, 130, 300, 130, 'var(--pri)', 2.5) : H.arrow(300, 130, 240, 130, 'var(--pri)', 2.5)}<text x="${N === 'right' ? 400 : 100}" y="135" text-anchor="middle" font-size="22" font-weight="800" fill="#d23b2f">N</text><text x="${N === 'right' ? 110 : 410}" y="135" text-anchor="middle" font-size="22" font-weight="800" fill="#2f6fd0">S</text>${needle(N === 'right' ? 440 : 70, 130, N === 'right' ? 0 : Math.PI)}`;
+      else { const N = dir > 0 ? 'right' : 'left'; for (let i = 0; i < 9; i++) { const x = 160 + i * 25; s += `<path d="M${x} 90 A10 40 0 0 0 ${x} 170" fill="none" stroke="#8a5a2b" stroke-width="3" opacity=".6"/><path d="M${x} 90 A10 40 0 0 1 ${x} 170" fill="none" stroke="#b87333" stroke-width="4"/>`; if (i % 2 === 0) s += H.arrow(x + 10, dir > 0 ? 112 : 148, x + 10, dir > 0 ? 148 : 112, '#f08a24', 2.5); } [[-55, 1], [55, 1], [-90, 1.6], [90, 1.6]].forEach(([dy, k]) => { s += `<path d="M150 ${130 + dy / 3} C ${110 - k * 40} ${130 + dy * 1.2}, ${410 + k * 40} ${130 + dy * 1.2}, 370 ${130 + dy / 3}" fill="none" stroke="var(--pri)" stroke-width="2"/>`; }); s += (dir > 0 ? H.arrow(262, 76, 258, 76, 'var(--pri)', 2) + H.arrow(262, 184, 258, 184, 'var(--pri)', 2) : H.arrow(258, 76, 262, 76, 'var(--pri)', 2) + H.arrow(258, 184, 262, 184, 'var(--pri)', 2)) + `<text x="260" y="250" text-anchor="middle" font-size="12" fill="var(--mut)">orange arrows: current on the near side of each turn</text><line x1="150" y1="130" x2="370" y2="130" stroke="var(--pri)" stroke-width="2"/>${dir > 0 ? H.arrow(240, 130, 300, 130, 'var(--pri)', 2.5) : H.arrow(300, 130, 240, 130, 'var(--pri)', 2.5)}<text x="${N === 'right' ? 400 : 100}" y="135" text-anchor="middle" font-size="22" font-weight="800" fill="#d23b2f">N</text><text x="${N === 'right' ? 110 : 410}" y="135" text-anchor="middle" font-size="22" font-weight="800" fill="#2f6fd0">S</text>${needle(N === 'right' ? 440 : 70, 130, N === 'right' ? 0 : Math.PI)}`;
         H.$('.info', body).innerHTML = `The <b>${N}</b> end is the north pole. Grip the coil with your right-hand fingers in the direction of the current: your thumb points to N.`; }
       H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 260" role="img" aria-label="Magnetic field around a ${shape === 'wire' ? 'straight wire' : 'solenoid'}">${s}</svg>`;
     };
@@ -4336,33 +4375,55 @@ IX.u11flux = {
   title: 'Find strong and weak flux', code: ['C11.3'], activity: ['C11-A4'], assess: ['C11-S3'],
   goal: 'Move the small square loop around the bar magnet and count the field lines passing through it.',
   notice: 'The count is highest at the poles, where lines crowd together, and falls quickly as you move away.',
-  alt: '<p>Field lines of a bar magnet leave N and enter S. A loop at a pole captures about 8 lines; beside the middle of the magnet about 3; far away 0–1.</p>',
+  alt: '<p>Field lines of a bar magnet, traced from a two-pole model of the magnet, leave the N pole and enter the S pole. A loop placed at either pole is crossed by many lines; beside the middle of the magnet by a few; far away by none. The number of lines through the loop represents the magnetic flux through it.</p>',
   init(body) {
+    const N = [330, 130], S = [190, 130], lines = [];
+    const field = (x, y) => { let bx = 0, by = 0; [[N, 1], [S, -1]].forEach(([p, q]) => { const dx = x - p[0], dy = y - p[1], r3 = Math.pow(dx * dx + dy * dy, 1.5) + 1e-6; bx += q * dx / r3; by += q * dy / r3; }); return [bx, by]; };
+    for (let k = 0; k < 20; k++) {
+      const a = (k + 0.5) / 20 * 2 * Math.PI; let x = N[0] + 6 * Math.cos(a), y = N[1] + 6 * Math.sin(a); const pts = [[x, y]];
+      for (let i = 0; i < 4000; i++) { const b = field(x, y), m = Math.hypot(b[0], b[1]), st = Math.min(6, 1 + 0.02 * Math.hypot(x - 260, y - 130)); x += st * b[0] / m; y += st * b[1] / m; pts.push([x, y]); if (Math.hypot(x - S[0], y - S[1]) < 6 || Math.abs(x - 260) > 1400 || Math.abs(y - 130) > 1400) break; }
+      lines.push(pts);
+    }
+    const inner = []; for (let k = -2; k <= 2; k++) inner.push([[S[0] + 6, 130 + k * 5], [N[0] - 6, 130 + k * 5]]);
+    const all = lines.concat(inner);
+    const arrowAt = pts => { const i = Math.floor(pts.length / 2); if (i < 1) return ''; const p = pts[i], q = pts[i - 1], ang = Math.atan2(p[1] - q[1], p[0] - q[0]) * 180 / Math.PI; return `<path d="M0 0 L-7 -4 L-7 4Z" fill="var(--pri)" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${ang.toFixed(0)})"/>`; };
+    const vis = pts => pts.filter((p, i) => i % 2 === 0 && p[0] > -40 && p[0] < 560 && p[1] > -40 && p[1] < 300), linesSvg = `<g fill="none" stroke="var(--pri)" stroke-width="1.4" opacity=".75">${lines.map(pts => { const q = vis(pts); return q.length > 1 ? `<path d="M${q.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')}"/>` : ''; }).join('')}</g>${lines.map(pts => arrowAt(vis(pts))).join('')}`;
     body.innerHTML = '<div class="sim"></div><div class="readout" aria-live="polite"></div>';
-    const lines = []; for (let k = 1; k <= 8; k++) { const h = k * 16; lines.push(`M180 130 C 180 ${130 - h * 1.8}, 340 ${130 - h * 1.8}, 340 130`, `M180 130 C 180 ${130 + h * 1.8}, 340 ${130 + h * 1.8}, 340 130`); }
     H.sliders(body, [{ k: 'x', label: 'Loop position (left–right)', min: 40, max: 480, step: 10, v: 340 }, { k: 'y', label: 'Loop position (up–down)', min: 20, max: 240, step: 10, v: 130 }], v => {
-      const d1 = Math.hypot(v.x - 180, v.y - 130), d2 = Math.hypot(v.x - 340, v.y - 130), n = Math.max(0, Math.round(8 * Math.min(1, 26 / Math.max(14, Math.min(d1, d2))) + (Math.abs(v.y - 130) < 60 && v.x > 180 && v.x < 340 ? 1 : 0)));
-      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 260" role="img" aria-label="Bar magnet field with a loop"><g fill="none" stroke="var(--pri)" stroke-width="1.6" opacity=".8">${lines.map(d => `<path d="${d}"/>`).join('')}</g><rect x="180" y="115" width="80" height="30" fill="#d23b2f"/><rect x="260" y="115" width="80" height="30" fill="#2f6fd0"/><text x="196" y="136" font-size="16" font-weight="800" fill="#fff">S</text><text x="320" y="136" font-size="16" font-weight="800" fill="#fff">N</text><rect x="${v.x - 18}" y="${v.y - 18}" width="36" height="36" fill="none" stroke="var(--acc)" stroke-width="3"/></svg>`;
-      H.$('.readout', body).innerHTML = `Lines through the loop: <b>${n}</b> → <b>${n >= 6 ? 'strong flux' : n >= 3 ? 'medium' : 'weak flux'}</b>`;
+      const h = 18, inBox = p => Math.abs(p[0] - v.x) <= h && Math.abs(p[1] - v.y) <= h, n = all.filter(pts => pts.some(inBox)).length;
+      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 260" role="img" aria-label="Bar magnet field with a loop">${linesSvg}<rect x="180" y="115" width="80" height="30" fill="#2f6fd0"/><rect x="260" y="115" width="80" height="30" fill="#d23b2f"/><text x="196" y="136" font-size="16" font-weight="800" fill="#fff">S</text><text x="320" y="136" font-size="16" font-weight="800" fill="#fff">N</text><rect x="${v.x - h}" y="${v.y - h}" width="${2 * h}" height="${2 * h}" fill="rgba(240,138,36,.12)" stroke="var(--acc)" stroke-width="3"/></svg>`;
+      H.$('.readout', body).innerHTML = `Field lines through the loop: <b>${n}</b> → <b>${n >= 8 ? 'strong flux' : n >= 3 ? 'medium flux' : n ? 'weak flux' : 'almost no flux'}</b>`;
     });
   }
 };
+
 IX.u11motor = {
   title: 'How a d.c. motor turns', code: ['C11.4'], activity: ['C11-A5'], assess: ['C11-S4'],
-  goal: 'Switch on the current, change its size and direction, and watch the coil turn.',
-  notice: 'Forces on the two sides of the coil point in opposite directions, making a turning effect. Reversing the current reverses the rotation; more current spins it faster.',
-  alt: '<p>A rectangular coil between N and S poles. With current, one side is pushed up and the other down, so the coil turns. The commutator reverses the current every half-turn. Speed rises with current, number of turns and magnet strength.</p>',
+  goal: 'Switch on the current, change its size and direction, and watch the coil turn. The coil is seen end-on, from the commutator end.',
+  notice: 'The two sides of the coil carry current in opposite directions, so the field pushes one up and the other down: a turning effect. The commutator reverses the current every half-turn so the turning effect always acts the same way. Reversing the current reverses the rotation; more current gives a bigger turning effect and a higher speed.',
+  alt: '<p>Field B runs from the N pole (left) to the S pole (right). Seen end-on, one side of the coil carries current out of the page (dot) and the other into the page (cross). By Fleming’s left-hand rule the side with current out of the page is pushed up and the other side down, so the coil turns anticlockwise. The force on each side is F = BIL; the turning effect is largest when the coil is horizontal and zero when it is vertical. The commutator reverses the current each half-turn. Friction makes the speed level off at a value that grows with the current.</p>',
   init(body) {
-    let on = false, dir = 1, I = 2, ang = 0, raf = 0, last = 0;
-    body.innerHTML = `<div class="sim"></div><div class="ctl"><button type="button" class="btn pri" data-a="on" aria-pressed="false">Switch on</button><button type="button" class="btn" data-a="rev">Reverse current</button></div><div class="sl-h"></div>`;
-    const draw = () => { const c = Math.cos(ang), s = Math.sin(ang), w = 90, h = 60; const x1 = 260 - w * c, x2 = 260 + w * c, depth = s; H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 240" role="img" aria-label="Motor coil between magnet poles"><rect x="30" y="60" width="90" height="120" rx="8" fill="#d23b2f"/><text x="75" y="128" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">N</text><rect x="400" y="60" width="90" height="120" rx="8" fill="#2f6fd0"/><text x="445" y="128" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">S</text><path d="M${x1} ${120 - h} L${x2} ${120 - h + depth * 10} L${x2} ${120 + h + depth * 10} L${x1} ${120 + h}Z" fill="none" stroke="#b87333" stroke-width="6"/>${on ? H.arrow(x1, 120, x1, 120 - 40 * dir * Math.sign(c || 1), 'var(--acc)', 3) + H.arrow(x2, 120, x2, 120 + 40 * dir * Math.sign(c || 1), 'var(--acc)', 3) : ''}<circle cx="260" cy="210" r="14" fill="none" stroke="var(--mut)" stroke-width="5" stroke-dasharray="20 6" transform="rotate(${ang * 57.3} 260 210)"/><text x="260" y="236" text-anchor="middle" font-size="12" fill="var(--mut)">commutator</text></svg>`; };
-    const loop = t => { const dt = Math.min(50, t - (last || t)); last = t; ang += dir * I * 0.0012 * dt; draw(); if (on) raf = requestAnimationFrame(loop); };
-    H.sliders(H.$('.sl-h', body), [{ k: 'i', label: 'Current', min: 1, max: 5, v: 2, unit: 'A' }], v => { I = v.i; });
-    body.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'on') { on = !on; a.setAttribute('aria-pressed', String(on)); a.textContent = on ? 'Switch off' : 'Switch on'; if (on && !H.reduce()) { last = 0; raf = requestAnimationFrame(loop); } else { if (on) { ang += dir * 0.6; } draw(); } } if (a.dataset.a === 'rev') { dir = -dir; draw(); } });
+    let on = false, dir = 1, I = 2, ang = 0.3, om = 0, raf = 0, last = 0;
+    body.innerHTML = `<div class="sim"></div><div class="ctl"><button type="button" class="btn pri" data-a="on" aria-pressed="false">Switch on</button><button type="button" class="btn" data-a="rev">Reverse current</button></div><div class="sl-h"></div><p class="readout" aria-live="polite"></p>`;
+    const cx = 260, cy = 120, r = 70;
+    const draw = () => {
+      const c = Math.cos(ang), s = Math.sin(ang), A = [cx + r * c, cy - r * s], B = [cx - r * c, cy + r * s];
+      const right = A[0] >= B[0] ? A : B, left = right === A ? B : A, cur = on ? dir : 0;
+      const side = (p, out) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="11" fill="#e8c9a0" stroke="#8a5a2b" stroke-width="2"/>${cur === 0 ? '' : out ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--ink)"/>` : `<path d="M${p[0] - 6} ${p[1] - 6}L${p[0] + 6} ${p[1] + 6}M${p[0] + 6} ${p[1] - 6}L${p[0] - 6} ${p[1] + 6}" stroke="var(--ink)" stroke-width="2.5"/>`}`;
+      const F = 18 + I * 7, lever = Math.abs(c);
+      let fArrows = ''; if (cur) { fArrows = H.arrow(right[0], right[1] - 14, right[0], right[1] - 14 - F * cur, '#f08a24', 3) + H.arrow(left[0], left[1] + 14, left[0], left[1] + 14 + F * cur, '#f08a24', 3); }
+      let fl = ''; [70, 95, 145, 170].forEach(y => { fl += `<line x1="130" y1="${y}" x2="390" y2="${y}" stroke="var(--pri)" stroke-width="1.2" opacity=".5"/>` + H.arrow(370, y, 384, y, 'var(--pri)', 1.5); });
+      H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 250" role="img" aria-label="End view of a motor coil between N and S poles, turning ${cur > 0 ? 'anticlockwise' : cur < 0 ? 'clockwise' : 'not at all'}"><rect x="40" y="40" width="90" height="160" rx="8" fill="#d23b2f"/><text x="85" y="128" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">N</text><rect x="390" y="40" width="90" height="160" rx="8" fill="#2f6fd0"/><text x="435" y="128" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">S</text>${fl}<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="#b87333" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="5" fill="var(--mut)"/>${side(right, cur > 0)}${side(left, cur < 0)}${fArrows}<text x="260" y="236" text-anchor="middle" font-size="12" fill="var(--mut)">dot: current out of the page · cross: into the page · orange: force F = BIL</text></svg>`;
+      H.$('.readout', body).innerHTML = on ? `Turning effect now: <b>${Math.round(lever * 100)}%</b> of its maximum (largest when the coil is horizontal) · speed <b>${(Math.abs(om) * 60 / (2 * Math.PI)).toFixed(0)}</b> turns per minute (model)` : 'Switched off.';
+    };
+    const loop = t => { const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t; const torque = on ? dir * I * 6 * Math.abs(Math.cos(ang)) : 0; om += (torque - 0.9 * om) * dt; ang += om * dt; draw(); if (on || Math.abs(om) > 0.05) raf = requestAnimationFrame(loop); else { om = 0; draw(); } };
+    H.sliders(H.$('.sl-h', body), [{ k: 'i', label: 'Current', min: 1, max: 5, v: 2, unit: 'A' }], v => { I = v.i; if (!on) draw(); });
+    body.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'on') { on = !on; a.setAttribute('aria-pressed', String(on)); a.textContent = on ? 'Switch off' : 'Switch on'; if (!H.reduce()) { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop); } else { if (on) ang += dir * 0.6; draw(); } } if (a.dataset.a === 'rev') { dir = -dir; draw(); } });
     draw();
-    return { destroy() { on = false; cancelAnimationFrame(raf); } };
+    return { destroy() { on = false; om = 0; cancelAnimationFrame(raf); } };
   }
 };
+
 IX.u11gen = {
   title: 'a.c. generator: turn the coil', code: ['C11.5'], activity: ['C11-A6'], assess: ['C11-S5'],
   goal: 'Change the speed, the number of turns and the magnet strength, and watch the output e.m.f. and the bulb.',
@@ -4507,16 +4568,16 @@ UNITS[11] = {
 IX.u12orbit = {
   title: 'Newton’s cannon: from falling to orbiting', code: ['C12.1'], activity: ['C12-A1'], assess: ['C12-S1'],
   goal: 'Choose a launch speed from a very high mountain and launch. Find the speed that makes an orbit.',
-  notice: 'Below about 7.9 km s⁻¹ the ball falls back. At about 7.9 km s⁻¹ it circles the Earth. Faster gives an oval orbit; above about 11.2 km s⁻¹ it escapes.',
-  alt: '<p>Launched horizontally just above the Earth’s surface (ignoring air): 4 km/s falls back after about a quarter of the way round; 7.9 km/s gives a circular orbit taking about 84 minutes; 9 km/s gives an elliptical orbit; 11.2 km/s or more escapes the Earth.</p>',
+  notice: 'Below about 7.85 km s⁻¹ the ball falls back. At about 7.85 km s⁻¹ (at 100 km height) it circles the Earth. Faster gives an oval orbit; above about 11.1 km s⁻¹ it escapes.',
+  alt: '<p>Launched horizontally from 100 km up, ignoring air (as in the PhET Gravity and Orbits simulation, gravity from Newton’s law): 4 km/s falls back; about 7.85 km/s gives a circular orbit taking about 86 minutes; 9 km/s gives an oval orbit; about 11.1 km/s or more escapes the Earth.</p>',
   init(body) {
     const cv = H.canvas(body, 520, 420, 'Orbit simulation'); let v0 = 7.9, st = null;
     body.insertAdjacentHTML('beforeend', '<div class="sl-h"></div><div class="ctl"><button type="button" class="btn pri" data-a="go">Launch</button></div><p class="readout" aria-live="polite"></p>');
-    H.sliders(H.$('.sl-h', body), [{ k: 'v', label: 'Launch speed', min: 2, max: 12, step: 0.1, v: 7.9, unit: 'km/s', fmt: x => x.toFixed(1) }], v => { v0 = v.v; });
+    H.sliders(H.$('.sl-h', body), [{ k: 'v', label: 'Launch speed', min: 2, max: 12, step: 0.05, v: 7.85, unit: 'km/s', fmt: x => x.toFixed(2) }], v => { v0 = v.v; });
     const GM = 3.986e14, R = 6.371e6, sc = 110 / R, cx = 260, cy = 220;
     const bg = () => { const g = cv.g; g.clearRect(0, 0, 520, 420); g.fillStyle = '#0d1524'; g.fillRect(0, 0, 520, 420); g.beginPath(); g.arc(cx, cy, R * sc, 0, 7); g.fillStyle = '#2f6fd0'; g.fill(); g.fillStyle = '#3e8e57'; g.beginPath(); g.arc(cx - 30, cy - 20, 40, 0, 7); g.fill(); g.beginPath(); g.moveTo(cx - 8, cy - R * sc + 2); g.lineTo(cx, cy - R * sc - 14); g.lineTo(cx + 8, cy - R * sc + 2); g.fillStyle = '#ddd'; g.fill(); };
     const run = () => { st = { x: 0, y: R + 1e5, vx: v0 * 1000, vy: 0, t: 0, path: [], done: '' }; };
-    const stepSim = n => { for (let k = 0; k < n; k++) { const r = Math.hypot(st.x, st.y), a = -GM / (r * r * r); st.vx += a * st.x * 10; st.vy += a * st.y * 10; st.x += st.vx * 10; st.y += st.vy * 10; st.t += 10; if (r < R) { st.done = `Fell back to Earth after ${(st.t / 60).toFixed(0)} minutes.`; break; } if (r > 9 * R) { st.done = 'Escaped from the Earth.'; break; } if (st.t > 3600 * 3) { st.done = v0 < 8.1 && v0 > 7.7 ? 'Circular orbit: one lap takes about 84–90 minutes.' : 'Stays in a closed (oval) orbit.'; break; } } st.path.push([st.x, st.y]); };
+    const stepSim = n => { for (let k = 0; k < n; k++) { const r = Math.hypot(st.x, st.y), a = -GM / (r * r * r); st.vx += a * st.x * 10; st.vy += a * st.y * 10; st.x += st.vx * 10; st.y += st.vy * 10; st.t += 10; if (r < R) { st.done = `Fell back to Earth after ${(st.t / 60).toFixed(0)} minutes.`; break; } const E = (st.vx * st.vx + st.vy * st.vy) / 2 - GM / r; if (r > 9 * R) { st.done = E >= 0 ? 'Escaped from the Earth: it is moving faster than escape speed and never comes back.' : 'Gone far beyond the picture, but still bound: it will come back on a very long oval orbit.'; break; } if (st.t > 3600 * 3 && E >= 0) { st.done = 'Escaping from the Earth: it is faster than escape speed and will never come back.'; break; } if (st.t > 3600 * 3) { const a = -GM / (2 * E), T = 2 * Math.PI * Math.sqrt(a * a * a / GM) / 60, r0 = R + 1e5, vc = Math.sqrt(GM / r0) / 1000; st.done = Math.abs(v0 - vc) < 0.03 ? `Circular orbit: one lap takes about ${T.toFixed(0)} minutes.` : Math.abs(v0 - vc) < 0.2 ? `Nearly circular orbit: one lap takes about ${T.toFixed(0)} minutes.` : `Stays in a closed oval orbit: one lap takes about ${T.toFixed(0)} minutes.`; break; } } st.path.push([st.x, st.y]); };
     const frame = () => { if (!st) { bg(); return; } if (!st.done) stepSim(6); const g = cv.g; bg(); g.strokeStyle = '#f6c445'; g.lineWidth = 2; g.beginPath(); st.path.forEach((p, i) => { const X = cx + p[0] * sc, Y = cy - p[1] * sc; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); const p = st.path[st.path.length - 1]; if (p) { g.beginPath(); g.arc(cx + p[0] * sc, cy - p[1] * sc, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); } if (st.done) H.$('.readout', body).textContent = st.done; };
     body.addEventListener('click', e => { if (!e.target.closest('[data-a="go"]')) return; run(); H.$('.readout', body).textContent = ''; if (H.reduce()) { while (!st.done) stepSim(6); frame(); } });
     if (H.reduce()) frame(); else cv.run(frame);
@@ -4555,10 +4616,10 @@ IX.u12fate = {
   title: 'Three possible futures', code: ['C12.4'], activity: ['C12-A4'], assess: ['C12-S4'],
   goal: 'Change the density of the universe compared with the critical density and watch how its size changes with time.',
   notice: 'Above the critical density the curve turns over and falls (Big Crunch). At or below it the universe grows forever. The real universe has a fourth twist: dark energy makes it speed up.',
-  alt: '<p>Size of the universe against time in matter-only models: density ratio Ω = 2 (closed) rises then falls back to zero; Ω = 1 (flat) rises ever more slowly; Ω = 0.3 (open) keeps rising. With dark energy (measured universe) the curve bends upwards: accelerating expansion.</p>',
+  alt: '<p>Size of the universe against time in matter-only models: density ratio Ω = 3 (closed) reaches 1.5 times today’s size and collapses back after about 3.3/H₀; Ω = 2 stops growing at twice today’s size after π/H₀ (about 44 billion years) and then shrinks; Ω = 1 (flat) rises ever more slowly; Ω = 0.3 (open) keeps rising. Curves come from the Friedmann equations; size 1 is today’s size, reached 0.67/H₀ after the Big Bang in a flat matter-only universe and 0.96/H₀ (13.8 billion years) in the measured universe. With dark energy (measured universe) the curve bends upwards: accelerating expansion.</p>',
   init(body) {
     body.innerHTML = '<div class="plot"></div><p class="readout" aria-live="polite"></p>';
-    const model = (Om, OL) => { let a = 0.01, t = 0, da = 0; const pts = [[0, 0]]; const dt = 0.002; let rising = true; for (let i = 0; i < 4000 && a > 0.005; i++) { const H2 = Om / (a * a * a) + OL + (1 - Om - OL) / (a * a); if (H2 <= 0) rising = false; const Hh = Math.sqrt(Math.max(0, H2)) * (rising ? 1 : -1); a += a * Hh * dt; t += dt; if (i % 40 === 0) pts.push([+t.toFixed(2), +Math.max(0, a).toFixed(3)]); if (t > 3.5) break; } return pts; };
+    const model = (Om, OL) => { const acc = a => -Om / (2 * a * a) + OL * a; let a = 0.005, ad = Math.sqrt(Om / a + OL * a * a + (1 - Om - OL)), t = (2 / 3) * Math.pow(a, 1.5) / Math.sqrt(Om), next = 0.02; const pts = [[0, 0]]; for (let i = 0; i < 200000; i++) { const dt = 0.002 * Math.min(1, Math.pow(a / 0.2, 1.5)) + 1e-6, k1a = ad, k1v = acc(a), k2a = ad + dt / 2 * k1v, k2v = acc(a + dt / 2 * k1a), k3a = ad + dt / 2 * k2v, k3v = acc(a + dt / 2 * k2a), k4a = ad + dt * k3v, k4v = acc(a + dt * k3a); a += dt / 6 * (k1a + 2 * k2a + 2 * k3a + k4a); ad += dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v); t += dt; if (a <= 0.005) { pts.push([+t.toFixed(3), 0]); break; } if (t >= next) { pts.push([+t.toFixed(3), +a.toFixed(3)]); next += 0.02; } if (t > 3.5 || a > 6) break; } return pts; };
     H.sliders(body, [{ k: 'o', label: 'Density ÷ critical density', min: 0.2, max: 3, step: 0.1, v: 1, fmt: x => x.toFixed(1) }], v => {
       const kind = v.o > 1.05 ? 'Closed' : v.o < 0.95 ? 'Open' : 'Flat';
       H.$('.plot', body).innerHTML = H.lineChart({ series: [{ name: `${kind} universe (matter only)`, pts: model(v.o, 0), dots: false }, { name: 'Measured universe (with dark energy)', pts: model(0.31, 0.69), dots: false, dash: true }], x: { label: 'Time (in units of 1/H₀ ≈ 14 billion years)', min: 0, max: 3.5, step: 0.5 }, y: { label: 'Relative size of the universe', min: 0, max: 4, step: 1 }, label: 'Size of the universe against time' });
@@ -4966,9 +5027,9 @@ IX.u14trends = {
   title: 'Trends in size and electronegativity', code: ['C14.4'], activity: ['C14-A6'], assess: ['C14-S4'],
   goal: 'Switch between a group and a period, and between atomic size and electronegativity.',
   notice: 'Size and electronegativity move in opposite directions: small atoms hold electrons tightly and attract shared ones strongly.',
-  alt: '<p>Atomic radius (pm): group 1 Li 152, Na 186, K 227, Rb 248, Cs 265; group 17 F 64, Cl 99, Br 114, I 133; period 3 Na 186, Mg 160, Al 143, Si 117, P 110, S 104, Cl 99. Pauling electronegativity: period 2 Li 0.98, Be 1.57, B 2.04, C 2.55, N 3.04, O 3.44, F 3.98; group 17 F 3.98, Cl 3.16, Br 2.96, I 2.66; group 1 Li 0.98, Na 0.93, K 0.82.</p>',
+  alt: '<p>Atomic radius (pm): group 1 Li 152, Na 186, K 227, Rb 248, Cs 265; group 17 F 71, Cl 99, Br 114, I 133; period 3 Na 186, Mg 160, Al 143, Si 117, P 110, S 104, Cl 99. Pauling electronegativity: period 2 Li 0.98, Be 1.57, B 2.04, C 2.55, N 3.04, O 3.44, F 3.98; group 17 F 3.98, Cl 3.16, Br 2.96, I 2.66; group 1 Li 0.98, Na 0.93, K 0.82.</p>',
   init(body) {
-    const D = { 'Group 1 size (pm)': [['Li', 152], ['Na', 186], ['K', 227], ['Rb', 248], ['Cs', 265]], 'Group 17 size (pm)': [['F', 64], ['Cl', 99], ['Br', 114], ['I', 133]], 'Period 3 size (pm)': [['Na', 186], ['Mg', 160], ['Al', 143], ['Si', 117], ['P', 110], ['S', 104], ['Cl', 99]], 'Period 2 electronegativity': [['Li', 0.98], ['Be', 1.57], ['B', 2.04], ['C', 2.55], ['N', 3.04], ['O', 3.44], ['F', 3.98]], 'Group 17 electronegativity': [['F', 3.98], ['Cl', 3.16], ['Br', 2.96], ['I', 2.66]], 'Group 1 electronegativity': [['Li', 0.98], ['Na', 0.93], ['K', 0.82]] };
+    const D = { 'Group 1 size (pm)': [['Li', 152], ['Na', 186], ['K', 227], ['Rb', 248], ['Cs', 265]], 'Group 17 size (pm)': [['F', 71], ['Cl', 99], ['Br', 114], ['I', 133]], 'Period 3 size (pm)': [['Na', 186], ['Mg', 160], ['Al', 143], ['Si', 117], ['P', 110], ['S', 104], ['Cl', 99]], 'Period 2 electronegativity': [['Li', 0.98], ['Be', 1.57], ['B', 2.04], ['C', 2.55], ['N', 3.04], ['O', 3.44], ['F', 3.98]], 'Group 17 electronegativity': [['F', 3.98], ['Cl', 3.16], ['Br', 2.96], ['I', 2.66]], 'Group 1 electronegativity': [['Li', 0.98], ['Na', 0.93], ['K', 0.82]] };
     const keys = Object.keys(D);
     body.innerHTML = `<div class="field"><label for="u14t">Show</label><select id="u14t">${keys.map((k, i) => `<option value="${i}">${k}</option>`).join('')}</select></div><div class="out"></div>`;
     const show = i => { const k = keys[i], isEN = /electro/.test(k); H.$('.out', body).innerHTML = H.barChart({ items: D[k].map(d => ({ label: d[0], value: d[1], text: isEN ? d[1].toFixed(2) : d[1] + ' pm' })), max: isEN ? 4 : 280, label: k, src: isEN ? 'Pauling electronegativity values' : 'Atomic (metallic or covalent) radii, standard reference values' }); };
@@ -5110,28 +5171,44 @@ IX.u15types = {
 };
 IX.u15collide = {
   title: 'Collision theory in action', code: ['C15.2'], activity: ['C15-A5'], assess: ['C15-S3'],
-  goal: 'Change the temperature and add a catalyst. Watch how many collisions succeed.',
-  notice: 'Raising the temperature increases collisions a little but successful collisions a lot. A catalyst lowers the energy bar, so more collisions succeed at the same temperature.',
-  alt: '<p>At 20 °C about 10% of collisions have enough energy; at 60 °C about 30%; with a catalyst at 20 °C about 35%. Successful collisions flash orange and make product particles.</p>',
+  goal: 'Change the temperature and add a catalyst. Watch how many collisions succeed and how the share of fast particles changes.',
+  notice: 'Raising the temperature makes particles move only a little faster, so collisions become only a little more frequent, but the share of collisions with at least the activation energy rises steeply. A catalyst gives a route with a lower activation energy, so many more collisions succeed at the same temperature.',
+  alt: '<p>Model reaction with activation energy 30 kJ/mol (catalysed route 25 kJ/mol). The share of particles with at least this energy comes from the Maxwell–Boltzmann distribution shown in the graph: from 20 °C to 30 °C it rises by about 50%; from 20 °C to 60 °C about 4 times; to 100 °C about 13 times. Particle speed rises only with the square root of the absolute temperature: about 3% from 20 °C to 40 °C. The catalyst multiplies the share about 7 times at 20 °C. In the animation every successful collision is shown, but the chance of success is scaled up by the same factor at every temperature so that enough reactions are visible; the ratios between temperatures are real.</p>',
   init(body) {
-    const cv = H.canvas(body, 520, 260, 'Moving particles colliding'); const N = 36, P = []; let T = 20, cat = false, ok = 0, all = 0, t0 = performance.now();
-    for (let i = 0; i < N; i++) P.push({ x: 30 + Math.random() * 460, y: 30 + Math.random() * 200, a: Math.random() * 6.28, kind: i % 2, flash: 0 });
-    body.insertAdjacentHTML('beforeend', '<div class="ctl"><button type="button" class="btn" data-cat aria-pressed="false">Add catalyst</button></div><div class="sl-h"></div><p class="readout" aria-live="polite"></p>');
-    H.sliders(H.$('.sl-h', body), [{ k: 't', label: 'Temperature', min: 0, max: 100, step: 10, v: 20, unit: '°C' }], v => { T = v.t; ok = 0; all = 0; t0 = performance.now(); });
-    body.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = !cat; b.setAttribute('aria-pressed', String(cat)); b.textContent = cat ? 'Remove catalyst' : 'Add catalyst'; ok = 0; all = 0; t0 = performance.now(); });
-    const Ea = () => cat ? 0.75 : 1.6;
+    const R = 8.314, Ea0 = 30000, Ea1 = 25000;
+    function erf(x) { const t = 1 / (1 + 0.3275911 * x); return 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); }
+    const cv = H.canvas(body, 520, 240, 'Moving particles colliding'); const N = 36, P = []; let T = 20, cat = false, ok = 0, all = 0, t0 = performance.now(), shown = '';
+    for (let i = 0; i < N; i++) { const a = Math.random() * 6.28; P.push({ x: 30 + Math.random() * 460, y: 30 + Math.random() * 180, vx: Math.cos(a), vy: Math.sin(a), kind: i % 2, flash: 0 }); }
+    body.insertAdjacentHTML('beforeend', '<div class="ctl"><button type="button" class="btn" data-cat aria-pressed="false">Add catalyst</button></div><div class="sl-h"></div><div class="dist"></div><p class="readout" aria-live="polite"></p>');
+    const frac = (Ea, Tc) => { const kT = R * (Tc + 273) / 1000, E = Ea / 1000; return 2 * Math.sqrt(E / (Math.PI * kT)) * Math.exp(-E / kT) + (1 - erf(Math.sqrt(E / kT))); };
+    const dist = () => {
+      const kT = R * (T + 273) / 1000, Ea = (cat ? Ea1 : Ea0) / 1000, W = 520, Hh = 170, x0 = 50, y0 = 140, xm = 40, sx = (W - x0 - 20) / xm;
+      const f = E => 2 * Math.sqrt(E / Math.PI) * Math.pow(1 / kT, 1.5) * Math.exp(-E / kT);
+      let path = '', area = ''; const ymax = 0.24; for (let E = 0; E <= xm; E += 0.25) { const X = x0 + E * sx, Y = y0 - f(E) / ymax * 110; path += (E ? ' L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1); if (E >= Ea) area += ` L${X.toFixed(1)} ${Y.toFixed(1)}`; }
+      const xe = x0 + Ea * sx, share = frac(Ea * 1000, T);
+      H.$('.dist', body).innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Spread of particle energies at ${T} degrees Celsius with the activation energy marked"><line x1="${x0}" y1="${y0}" x2="${W - 10}" y2="${y0}" stroke="var(--ink)"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="20" stroke="var(--ink)"/><text x="${(x0 + W) / 2}" y="${y0 + 26}" text-anchor="middle" font-size="12" fill="var(--ink)">Kinetic energy of particles (kJ/mol)</text>${[0, 10, 20, 30, 40].map(e => `<text x="${x0 + e * sx}" y="${y0 + 13}" text-anchor="middle" font-size="11" fill="var(--mut)">${e}</text>`).join('')}<text x="14" y="80" font-size="11" fill="var(--mut)" transform="rotate(-90 14 80)">share</text><path d="M${xe.toFixed(1)} ${y0}${area} L${(x0 + xm * sx).toFixed(1)} ${y0}Z" fill="#f08a24" opacity=".35"/><path d="${path}" fill="none" stroke="var(--pri)" stroke-width="2.5"/><line x1="${xe}" y1="${y0}" x2="${xe}" y2="26" stroke="#d23b2f" stroke-width="2" stroke-dasharray="5 4"/><text x="${xe + 4}" y="34" font-size="12" fill="#d23b2f">Ea = ${Ea} kJ/mol${cat ? ' (catalyst)' : ''}</text></svg>`;
+      const z0 = Ea - 2, z1 = Ea + 10, kTm = R * 373 / 1000, peak = 2 * Math.sqrt(z0 / Math.PI) * Math.pow(1 / kTm, 1.5) * Math.exp(-z0 / kTm);
+      let zp = '', za = ''; const zx = E => x0 + (E - z0) / (z1 - z0) * (W - x0 - 20), zy = E => y0 - Math.min(1.15, f(E) / peak) * 110; for (let E = z0; E <= z1 + 1e-9; E += 0.2) { zp += (E === z0 ? 'M' : ' L') + zx(E).toFixed(1) + ' ' + zy(E).toFixed(1); if (E >= Ea) za += ` L${zx(E).toFixed(1)} ${zy(E).toFixed(1)}`; }
+      H.$('.dist', body).innerHTML += `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Close-up of the high-energy tail"><line x1="${x0}" y1="${y0}" x2="${W - 10}" y2="${y0}" stroke="var(--ink)"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="20" stroke="var(--ink)"/><text x="${(x0 + W) / 2}" y="${y0 + 26}" text-anchor="middle" font-size="12" fill="var(--ink)">Close-up of the tail near Ea (kJ/mol), height enlarged; same scale at every temperature, full height at 100 °C</text>${[z0, Ea, z1].map(e => `<text x="${zx(e)}" y="${y0 + 13}" text-anchor="middle" font-size="11" fill="var(--mut)">${e}</text>`).join('')}<path d="M${zx(Ea).toFixed(1)} ${y0}${za} L${zx(z1).toFixed(1)} ${y0}Z" fill="#f08a24" opacity=".35"/><path d="${zp}" fill="none" stroke="var(--pri)" stroke-width="2.5"/><line x1="${zx(Ea)}" y1="${y0}" x2="${zx(Ea)}" y2="26" stroke="#d23b2f" stroke-width="2" stroke-dasharray="5 4"/></svg>`;
+      return share;
+    };
+    const update = () => { ok = 0; all = 0; if (H.reduce()) setTimeout(() => { H.$('.readout', body).innerHTML = shown + '<br>Animation is off in Lite mode.'; }); t0 = performance.now(); const sh = dist(), f20 = frac(Ea0, 20); shown = `Share of particles with at least Ea (shaded, Maxwell–Boltzmann): <b>${(sh * 100).toPrecision(2)}%</b> · ${(frac(cat ? Ea1 : Ea0, T) / f20).toFixed(1)} times the share at 20 °C without a catalyst · particle speed ${(Math.sqrt((T + 273) / 293) * 100).toFixed(0)}% of the speed at 20 °C`; };
+    H.sliders(H.$('.sl-h', body), [{ k: 't', label: 'Temperature', min: 0, max: 100, step: 10, v: 20, unit: '°C' }], v => { T = v.t; update(); });
+    body.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = !cat; b.setAttribute('aria-pressed', String(cat)); b.textContent = cat ? 'Remove catalyst' : 'Add catalyst'; update(); });
     const frame = () => {
-      const g = cv.g, sp = 1 + T / 40; g.fillStyle = cv.css('--surf'); g.fillRect(0, 0, 520, 260);
-      P.forEach(p => { p.x += Math.cos(p.a) * sp; p.y += Math.sin(p.a) * sp; if (p.x < 12 || p.x > 508) p.a = Math.PI - p.a; if (p.y < 12 || p.y > 248) p.a = -p.a; });
-      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = P[i], b = P[j]; if (a.kind === b.kind || a.kind === 2 || b.kind === 2) continue; if (Math.hypot(a.x - b.x, a.y - b.y) < 18) { all++; const e = -Math.log(Math.random()) * (T + 273) / 293; if (e > Ea()) { ok++; a.kind = 2; b.kind = 2; a.flash = b.flash = 12; } a.a += Math.PI / 2; b.a -= Math.PI / 2; } }
+      const g = cv.g, sp = 1.6 * Math.sqrt((T + 273) / 293), pS = Math.min(1, 0.4 * frac(cat ? Ea1 : Ea0, T) / frac(Ea0, 100)); g.fillStyle = cv.css('--surf'); g.fillRect(0, 0, 520, 240);
+      P.forEach(p => { p.x += p.vx * sp; p.y += p.vy * sp; if (p.x < 12) { p.x = 12; p.vx = Math.abs(p.vx); } if (p.x > 508) { p.x = 508; p.vx = -Math.abs(p.vx); } if (p.y < 12) { p.y = 12; p.vy = Math.abs(p.vy); } if (p.y > 228) { p.y = 228; p.vy = -Math.abs(p.vy); } });
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= 18 || d === 0) continue; const nx = dx / d, ny = dy / d, rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rel >= 0) continue; a.vx += rel * nx; a.vy += rel * ny; b.vx -= rel * nx; b.vy -= rel * ny; if (a.kind !== b.kind && a.kind !== 2 && b.kind !== 2) { all++; if (Math.random() < pS) { ok++; a.kind = 2; b.kind = 2; a.flash = b.flash = 12; } } }
       P.forEach(p => { g.beginPath(); g.arc(p.x, p.y, 9, 0, 7); g.fillStyle = p.flash > 0 ? '#f08a24' : p.kind === 2 ? '#1f8a5b' : p.kind ? '#2f6fd0' : '#d23b2f'; g.fill(); if (p.flash > 0) p.flash--; });
       if (P.filter(p => p.kind === 2).length > N * 0.7) P.forEach((p, i) => { p.kind = i % 2; });
-      const sec = (performance.now() - t0) / 1000; H.$('.readout', body).innerHTML = `Collisions: <b>${all}</b> · successful: <b>${ok}</b> (${all ? Math.round(ok / all * 100) : 0}%) in ${sec.toFixed(0)} s`;
+      const sec = (performance.now() - t0) / 1000; H.$('.readout', body).innerHTML = `${shown}<br>Animation: reacting collisions (red + blue) <b>${all}</b> · successful <b>${ok}</b> in ${sec.toFixed(0)} s`;
     };
-    if (H.reduce()) { frame(); H.$('.readout', body).textContent = 'Animation is off in Lite mode. At higher temperature, or with a catalyst, a larger share of collisions succeed.'; } else cv.run(frame);
+    update();
+    if (H.reduce()) { frame(); H.$('.readout', body).innerHTML = shown + '<br>Animation is off in Lite mode.'; } else cv.run(frame);
     return { destroy() { cv.destroy(); } };
   }
 };
+
 IX.u15lab = {
   title: 'Virtual lab: how fast is the gas made?', code: ['C15.2'], activity: ['C15-A4', 'C15-A6'], assess: ['C15-S2', 'C15-S4'],
   goal: 'Choose an experiment and conditions, run it, and compare the gas–time curves. Earlier runs stay on the graph.',
@@ -5314,7 +5391,7 @@ IX.u16green = {
   title: 'Greenhouse gases and the energy balance', code: ['C16.2'], activity: ['C16-A4'], assess: ['C16-S4'],
   goal: 'Raise the carbon dioxide level and watch how much infrared escapes to space and the expected long-term warming.',
   notice: 'More CO₂ absorbs more of the outgoing infrared. Each doubling of CO₂ leads to roughly 3 °C of long-term warming (best estimate of the IPCC).',
-  alt: '<p>Pre-industrial CO₂ 280 ppm. 427 ppm (2025): equilibrium warming about 1.8 °C (observed so far about 1.4 °C). 560 ppm (doubling): about 3 °C. 840 ppm: about 4.8 °C. Using the IPCC best estimate of equilibrium climate sensitivity, 3 °C per doubling.</p>',
+  alt: '<p>Pre-industrial CO₂ 280 ppm. 427 ppm (2025): equilibrium warming about 1.8 °C (observed so far about 1.4 °C). 560 ppm (doubling): about 3 °C. 840 ppm: about 4.8 °C. Using the IPCC best estimate of equilibrium climate sensitivity, 3 °C per doubling, and the standard formula for the extra energy trapped by CO₂, ΔF = 5.35 ln(C/280) W/m² (3.7 W/m² for a doubling). The picture is a simplified diagram, like the PhET Greenhouse Effect simulation.</p>',
   init(body) {
     body.innerHTML = '<div class="sim"></div><p class="readout" aria-live="polite"></p>';
     H.sliders(body, [{ k: 'c', label: 'CO₂ in the air', min: 280, max: 840, step: 10, v: 430, unit: 'ppm' }], v => {
@@ -5323,7 +5400,7 @@ IX.u16green = {
       for (let i = 0; i < 4; i++) s += H.arrow(430 - i * 30, 60, 300 - i * 50, 218, '#f6c445', 3);
       for (let i = 0; i < 6; i++) { const x = 80 + i * 40, esc = i / 6 > trap; s += `<path d="M${x} 218 q8 -20 0 -40 q-8 -20 0 -40" fill="none" stroke="#ff7a59" stroke-width="2.5"/>`; s += esc ? H.arrow(x, 138, x, 30, '#ff7a59', 2.5) : `<path d="M${x} 138 q14 -10 0 20 q-14 20 0 40" fill="none" stroke="#ff7a59" stroke-width="2.5"/>` + H.arrow(x + 4, 150, x + 4, 200, '#ff7a59', 2); }
       H.$('.sim', body).innerHTML = `<svg viewBox="0 0 520 280" role="img" aria-label="Sunlight in, infrared out, part trapped">${s}</svg>`;
-      H.$('.readout', body).innerHTML = `CO₂ ${v.c} ppm (${(v.c / 280).toFixed(2)} × pre-industrial) → long-term warming about <b>${dT.toFixed(1)} °C</b> above pre-industrial${v.c >= 420 && v.c <= 440 ? ' · today’s level' : v.c === 560 ? ' · a doubling' : ''}`;
+      H.$('.readout', body).innerHTML = `CO₂ ${v.c} ppm (${(v.c / 280).toFixed(2)} × pre-industrial) → extra energy trapped (radiative forcing) <b>${(5.35 * Math.log(v.c / 280)).toFixed(1)} W/m²</b> → long-term warming about <b>${dT.toFixed(1)} °C</b> above pre-industrial${v.c >= 420 && v.c <= 440 ? ' · today’s level' : v.c === 560 ? ' · a doubling' : ''}`;
     });
   }
 };
